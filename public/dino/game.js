@@ -9,19 +9,31 @@ if (!window.THREE) { $('#err').hidden = false; return; }
 const FOOD_PER_SIZE = 2;
 const WORLD_R = 92;
 const LEVELS = [
-  { id: 'wald', name: 'Der grüne Urwald', short: 'Urwald', start: 1, goal: 4, seed: 1,
+  { id: 'wald', name: 'Der grüne Urwald', short: 'Urwald', start: 1, goal: 3, seed: 1,
     sky: [0x6fb2e8, 0xd8ecd8], fog: [0xc8dcc4, 45, 200], sun: [0xfff1d0, 1.0], hemi: [0xcfe8ff, 0x4a5a2a, 0.75],
     ground: [0x5b8f3a, 0x3f6e2c, 0x7a6440], rock: 0x6f7268, terrain: { amp: 5, freq: 0.03, rim: 30 },
-    foes: { caveman: 2, ptero: 3 }, danger: 2, prey: 9, next: 'Jetzt geht es weiter in die heiße Wüste.' },
-  { id: 'wueste', name: 'Die heiße Wüste', short: 'Wüste', start: 4, goal: 7, seed: 2,
+    foes: { caveman: 2, ptero: 3 }, danger: 2, prey: 9, next: 'Ab ans Meer: Als Nächstes kommt die Palmeninsel.' },
+  { id: 'strand', name: 'Die Palmeninsel', short: 'Insel', start: 3, goal: 5, seed: 5,
+    sky: [0x3f9ee8, 0xd8f0f4], fog: [0xcfe8ee, 70, 280], sun: [0xfff4d8, 1.15], hemi: [0xe0f4ff, 0xc8b080, 0.75],
+    ground: [0xf0dca8, 0xe6cc90, 0xd8bc80], rock: 0xc8a878, terrain: { amp: 2.5, freq: 0.03, rim: -14 },
+    foes: { caveman: 2, crab: 4 }, danger: 2, prey: 9, next: 'Jetzt geht es weiter in die heiße Wüste.' },
+  { id: 'wueste', name: 'Die heiße Wüste', short: 'Wüste', start: 5, goal: 7, seed: 2,
     sky: [0x4f9fe0, 0xf5e2c0], fog: [0xf0dcb8, 60, 250], sun: [0xffe3b0, 1.2], hemi: [0xfff2dc, 0xc8a36a, 0.7],
     ground: [0xe3c48a, 0xd6ad6c, 0xc99a5a], rock: 0xb2643c, terrain: { amp: 4, freq: 0.025, rim: 26, dunes: 2.2 },
-    foes: { cobra: 4, scorpion: 3 }, danger: 3, prey: 9, next: 'Brrr! Als Nächstes kommt das Eisland.' },
-  { id: 'schnee', name: 'Das Eisland', short: 'Eisland', start: 7, goal: 10, seed: 3,
+    foes: { cobra: 4, scorpion: 3 }, danger: 3, prey: 9, next: 'Puh, nass! Als Nächstes kommt der Nebelsumpf.' },
+  { id: 'sumpf', name: 'Der Nebelsumpf', short: 'Sumpf', start: 7, goal: 9, seed: 6,
+    sky: [0x6a8070, 0xb8c4a8], fog: [0x9aa88a, 25, 150], sun: [0xe8f0c8, 0.75], hemi: [0xc8d8b8, 0x2a3018, 0.8],
+    ground: [0x4a5a2a, 0x3a4a22, 0x5a4a30], rock: 0x4a4a3a, terrain: { amp: 2, freq: 0.035, rim: 24 },
+    foes: { cobra: 3, croc: 3 }, danger: 3, prey: 9, next: 'Brrr! Als Nächstes kommt das Eisland.' },
+  { id: 'schnee', name: 'Das Eisland', short: 'Eisland', start: 9, goal: 11, seed: 3,
     sky: [0x9fc4e4, 0xeef4fa], fog: [0xe6eef5, 40, 190], sun: [0xffffff, 0.9], hemi: [0xe8f2ff, 0xa8b8c8, 0.85],
     ground: [0xf2f6fa, 0xdfe8f0, 0xc5d3df], rock: 0x9fb4c6, terrain: { amp: 6, freq: 0.028, rim: 34 },
-    foes: { caveman: 2, tiger: 3 }, danger: 3, prey: 9, next: 'Jetzt wird es heiß: Auf zum Feuerberg!' },
-  { id: 'vulkan', name: 'Am Feuerberg', short: 'Feuerberg', start: 10, goal: 13, seed: 4,
+    foes: { caveman: 2, tiger: 3 }, danger: 3, prey: 9, next: 'Psst, ganz leise: Es geht in die Kristallhöhle.' },
+  { id: 'hoehle', name: 'Die Kristallhöhle', short: 'Höhle', start: 11, goal: 13, seed: 7,
+    sky: [0x0e0a1a, 0x2a2048], fog: [0x1e1830, 30, 170], sun: [0xb8a8ff, 0.55], hemi: [0x7a6ab0, 0x100818, 0.8],
+    ground: [0x3a3448, 0x2a2638, 0x4a3a5a], rock: 0x2a2438, terrain: { amp: 3, freq: 0.04, rim: 70 },
+    foes: { caveman: 3, bat: 3 }, danger: 3, prey: 9, next: 'Jetzt wird es heiß: Auf zum Feuerberg!' },
+  { id: 'vulkan', name: 'Am Feuerberg', short: 'Feuerberg', start: 13, goal: 15, seed: 4,
     sky: [0x3a2430, 0xb0583a], fog: [0x6a3a30, 40, 240], sun: [0xffb080, 0.95], hemi: [0x907070, 0x301010, 0.65],
     ground: [0x4a3f3a, 0x2e2826, 0x6b3a2a], rock: 0x2b2725, terrain: { amp: 3, freq: 0.03, rim: 30 },
     foes: { caveman: 1, cobra: 2, lizard: 4 }, danger: 3, prey: 9, next: '' },
@@ -78,7 +90,7 @@ function groundH(x, z) {
   return h;
 }
 
-let obstacles = [], hazards = [], particles = null, smokes = [], lavaMats = [];
+let obstacles = [], hazards = [], particles = null, smokes = [], lavaMats = [], waterMesh = null;
 let grid = new Map();
 function addObstacle(x, z, r) { const o = { x, z, r }; obstacles.push(o); const k = Math.floor(x / 10) + ',' + Math.floor(z / 10); if (!grid.has(k)) grid.set(k, []); grid.get(k).push(o); }
 function nearObstacles(x, z) {
@@ -240,6 +252,65 @@ function buildDecor() {
     instanced(new THREE.IcosahedronGeometry(0.6, 1), M(0xffffff, { roughness: 0.7 }), scatter(150, 5, 120).map(p => ({ ...p, s: rand(0.5, 1.3), sy: 0.55, color: 0xf6f9fc })), false);
     addParticles('snow');
   }
+  if (id === 'strand') {
+    const water = new THREE.Mesh(new THREE.CircleGeometry(420, 48).rotateX(-Math.PI / 2), M(0x2a9ad0, { roughness: 0.15, metalness: 0.1, transparent: true, opacity: 0.88 }));
+    water.position.y = -1.6; water.receiveShadow = true; world.add(water); waterMesh = water;
+    const foam = new THREE.Mesh(new THREE.RingGeometry(WORLD_R + 6, WORLD_R + 9, 64).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.5 }));
+    foam.position.y = -1.5; world.add(foam);
+    const parts = [];
+    for (let i = 0; i < 6; i++) parts.push({ geo: new THREE.CylinderGeometry(0.2 - i * 0.015, 0.24 - i * 0.015, 0.9, 7), pos: [i * i * 0.04, 0.45 + i * 0.85, 0], rot: [0, 0, -i * 0.06], color: i % 2 ? 0x8a6a40 : 0x7a5a34 });
+    for (let k = 0; k < 7; k++) { const a = k / 7 * TAU; parts.push({ geo: new THREE.ConeGeometry(0.35, 2.6, 4), pos: [1.0 + Math.cos(a) * 1.0, 5.2, Math.sin(a) * 1.0], rot: [Math.sin(a) * 1.9, 0, -Math.cos(a) * 1.9], scale: [1, 1, 0.25], color: 0x3f8a3a, jitter: 0.2 }); }
+    for (let k = 0; k < 3; k++) parts.push({ geo: new THREE.SphereGeometry(0.17, 7, 6), pos: [0.85 + k * 0.12, 4.9, (k - 1) * 0.18], color: 0x6a4a2a });
+    const palms = scatter(110, 8, WORLD_R + 4).map(p => ({ ...p, s: rand(0.8, 1.5), tint: rand(0.85, 1.1) }));
+    instanced(mergeParts(parts), VC(), palms);
+    palms.forEach(t => addObstacle(t.x, t.z, 0.35 * t.s));
+    const rocks = scatter(40, 10, WORLD_R + 6).map(p => ({ ...p, s: rand(0.6, 2), color: pick([0x9a8a7a, 0x8a7a6a]), sink: 0.3 }));
+    instanced(rockGeo(), M(0xffffff, { flatShading: true }), rocks);
+    rocks.forEach(r => { if (r.s > 0.8) addObstacle(r.x, r.z, 0.85 * r.s); });
+    instanced(new THREE.ConeGeometry(0.18, 0.2, 7), M(0xffffff, { roughness: 0.4 }), scatter(260, 4, WORLD_R + 6).map(p => ({ ...p, y: groundH(p.x, p.z) + 0.05, s: rand(0.6, 1.3), color: pick([0xf8e0e0, 0xf4c8a8, 0xffffff, 0xe8b0c0]) })), false);
+    instanced(new THREE.IcosahedronGeometry(0.4, 0), M(0xffffff, { flatShading: true }), scatter(120, 5, 85).map(p => ({ ...p, s: rand(0.6, 1.2), sy: 0.6, color: pick([0x6aa844, 0x5a9a3a]) })), false);
+  }
+  if (id === 'sumpf') {
+    for (let i = 0; i < 14; i++) {
+      const a = rand(0, TAU), r = rand(14, 85), x = Math.cos(a) * r, z = Math.sin(a) * r, rr = rand(3, 8);
+      const g = new THREE.CircleGeometry(rr, 24); g.rotateX(-Math.PI / 2);
+      const p = g.attributes.position;
+      for (let k = 0; k < p.count; k++) { const lx = p.getX(k), lz = p.getZ(k); const wob = 1 + 0.15 * Math.sin(Math.atan2(lz, lx) * 4 + i); p.setX(k, lx * wob); p.setZ(k, lz * wob); p.setY(k, groundH(x + lx * wob, z + lz * wob) + 0.08); }
+      const m = new THREE.Mesh(g, M(0x3a6a5a, { roughness: 0.1, metalness: 0.2, transparent: true, opacity: 0.85 })); m.position.set(x, 0, z); m.receiveShadow = true; world.add(m);
+      instanced(new THREE.CircleGeometry(0.5, 8).rotateX(-Math.PI / 2), M(0x5a9a3a, { side: THREE.DoubleSide }), Array.from({ length: 5 }, () => { const aa = rand(0, TAU), rr2 = rand(0, rr * 0.8); return { x: x + Math.cos(aa) * rr2, z: z + Math.sin(aa) * rr2, y: groundH(x, z) + 0.12, s: rand(0.6, 1.2) }; }), false);
+    }
+    const tree = mergeParts([
+      { geo: new THREE.CylinderGeometry(0.25, 0.4, 3.4, 7), pos: [0, 1.9, 0], color: 0x3a3024 },
+      ...[0, 1, 2, 3].map(k => ({ geo: new THREE.CylinderGeometry(0.06, 0.12, 1.4, 5), pos: [Math.cos(k * 1.6) * 0.45, 0.45, Math.sin(k * 1.6) * 0.45], rot: [Math.sin(k * 1.6) * 0.6, 0, -Math.cos(k * 1.6) * 0.6], color: 0x3a3024 })),
+      { geo: new THREE.IcosahedronGeometry(1.7, 0), pos: [0, 4.3, 0], scale: [1.2, 0.6, 1.2], color: 0x4a5a2a, jitter: 0.25 },
+      { geo: new THREE.IcosahedronGeometry(1.2, 0), pos: [0.9, 3.8, 0.4], scale: [1.1, 0.6, 1.1], color: 0x3e4e24, jitter: 0.25 },
+      ...[0, 1, 2, 3, 4].map(k => ({ geo: new THREE.CylinderGeometry(0.03, 0.01, 1.4, 4), pos: [Math.cos(k * 1.3) * 1.3, 3.2, Math.sin(k * 1.3) * 1.3], color: 0x7a8a5a })),
+    ]);
+    const trees = scatter(120, 10, 140).map(p => ({ ...p, s: rand(0.9, 1.7), tint: rand(0.8, 1.1), sink: 0.2 }));
+    instanced(tree, VC(), trees);
+    trees.forEach(t => { if (Math.hypot(t.x, t.z) < WORLD_R + 3) addObstacle(t.x, t.z, 0.45 * t.s); });
+    const reed = mergeParts([0, 1, 2, 3].map(k => ({ geo: new THREE.CylinderGeometry(0.025, 0.03, 1.6, 4), pos: [Math.cos(k * 1.7) * 0.15, 0.8, Math.sin(k * 1.7) * 0.15], rot: [Math.sin(k) * 0.15, 0, Math.cos(k) * 0.15], color: 0x6a8a3a })).concat([0, 1].map(k => ({ geo: new THREE.CylinderGeometry(0.06, 0.06, 0.3, 6), pos: [Math.cos(k * 1.7) * 0.15, 1.55, Math.sin(k * 1.7) * 0.15], color: 0x5a3a20 }))));
+    instanced(reed, VC(), scatter(420, 4, 120, 0).map(p => ({ ...p, s: rand(0.7, 1.4), tint: rand(0.8, 1.15) })), false);
+    const rocks = scatter(40, 10, 130).map(p => ({ ...p, s: rand(0.6, 2), color: 0x5a5a48, sink: 0.4 }));
+    instanced(rockGeo(), M(0xffffff, { flatShading: true }), rocks);
+    rocks.forEach(r => { if (r.s > 0.8) addObstacle(r.x, r.z, 0.85 * r.s); });
+    addParticles('firefly');
+  }
+  if (id === 'hoehle') {
+    const cryCols = [0x6af0ff, 0xc078ff, 0xff70d0, 0x70ffb0];
+    const cluster = mergeParts([[0, 0, 0, 1.0], [0.35, 0.2, 0.5, 0.65], [-0.3, -0.4, 0.2, 0.7], [0.1, 0.4, -0.5, 0.55]].map(([x, rz, rx, s]) => ({ geo: new THREE.ConeGeometry(0.35, 2.2, 6), pos: [x, 0.9 * s, rx * 0.5], rot: [rx, 0, rz], scale: [s, s, s], color: 0xffffff })));
+    const crys = scatter(130, 8, 135).map(p => ({ ...p, s: rand(0.7, 2.2), color: pick(cryCols), sink: 0.1 }));
+    instanced(cluster, new THREE.MeshBasicMaterial({ vertexColors: true }), crys, false);
+    crys.forEach(t => { if (Math.hypot(t.x, t.z) < WORLD_R + 3 && t.s > 1.2) addObstacle(t.x, t.z, 0.4 * t.s); });
+    const stal = scatter(120, 8, 140).map(p => ({ ...p, s: rand(0.8, 2.6), sy: rand(1.2, 2.4), color: pick([0x4a4058, 0x3a3448, 0x5a4a68]), sink: 0.2 }));
+    instanced(new THREE.ConeGeometry(0.7, 3, 7), M(0xffffff, { flatShading: true }), stal);
+    stal.forEach(t => { if (Math.hypot(t.x, t.z) < WORLD_R + 3) addObstacle(t.x, t.z, 0.55 * t.s); });
+    instanced(new THREE.IcosahedronGeometry(0.15, 0), new THREE.MeshBasicMaterial(), scatter(300, 4, 110).map(p => ({ ...p, y: groundH(p.x, p.z) + 0.1, color: pick(cryCols) })), false);
+    const rocks = scatter(50, 10, 130).map(p => ({ ...p, s: rand(0.6, 2.2), color: 0x3a3448, sink: 0.3 }));
+    instanced(rockGeo(), M(0xffffff, { flatShading: true }), rocks);
+    rocks.forEach(r => { if (r.s > 0.8) addObstacle(r.x, r.z, 0.85 * r.s); });
+    addParticles('sparkle');
+  }
   if (id === 'vulkan') {
     // Lavaseen zuerst, damit nichts darin steht
     for (let i = 0; i < 8; i++) {
@@ -282,14 +353,18 @@ function addParticles(kind) {
   const n = isTouch ? 700 : 1400, g = new THREE.BufferGeometry(), arr = new Float32Array(n * 3);
   for (let i = 0; i < n; i++) { arr[i * 3] = rand(-40, 40); arr[i * 3 + 1] = rand(0, 30); arr[i * 3 + 2] = rand(-40, 40); }
   g.setAttribute('position', new THREE.BufferAttribute(arr, 3));
-  const mat = new THREE.PointsMaterial({ map: puffTex, size: kind === 'snow' ? 0.35 : 0.22, color: kind === 'snow' ? 0xffffff : 0xff8a30, transparent: true, depthWrite: false, opacity: 0.9, blending: kind === 'ember' ? THREE.AdditiveBlending : THREE.NormalBlending });
+  const look = { snow: [0.35, 0xffffff, false], ember: [0.22, 0xff8a30, true], firefly: [0.3, 0xe8ff6a, true], sparkle: [0.18, 0x9ae8ff, true] }[kind];
+  const mat = new THREE.PointsMaterial({ map: puffTex, size: look[0], color: look[1], transparent: true, depthWrite: false, opacity: 0.9, blending: look[2] ? THREE.AdditiveBlending : THREE.NormalBlending });
   particles = new THREE.Points(g, mat); particles.frustumCulled = false; particles.userData.kind = kind; world.add(particles);
 }
 function updateParticles(dt, cx, cz, t) {
   if (!particles) return;
   const a = particles.geometry.attributes.position.array, snow = particles.userData.kind === 'snow';
   for (let i = 0; i < a.length; i += 3) {
-    if (snow) { a[i + 1] -= dt * 2.2; a[i] += Math.sin(t + i) * dt * 0.5; } else { a[i + 1] += dt * 1.5; a[i] += Math.sin(t * 2 + i) * dt * 0.6; }
+    const kind = particles.userData.kind;
+    if (snow) { a[i + 1] -= dt * 2.2; a[i] += Math.sin(t + i) * dt * 0.5; }
+    else if (kind === 'ember') { a[i + 1] += dt * 1.5; a[i] += Math.sin(t * 2 + i) * dt * 0.6; }
+    else { a[i + 1] += Math.sin(t * 0.7 + i) * dt * 0.4; a[i] += Math.sin(t * 0.5 + i * 1.3) * dt * 0.6; a[i + 2] += Math.cos(t * 0.6 + i) * dt * 0.6; }
     if (a[i + 1] < 0) a[i + 1] += 30; if (a[i + 1] > 30) a[i + 1] -= 30;
   }
   particles.geometry.attributes.position.needsUpdate = true;
@@ -309,7 +384,7 @@ let builtLevel = -1;
 function buildWorld(i) {
   if (builtLevel === i) return;
   builtLevel = i; LVI = i; LV = LEVELS[i]; SEED = LV.seed;
-  clearGroup(world); obstacles = []; hazards = []; grid = new Map(); particles = null; smokes = []; lavaMats = [];
+  clearGroup(world); obstacles = []; hazards = []; grid = new Map(); particles = null; smokes = []; lavaMats = []; waterMesh = null;
   skyMat.uniforms.top.value.set(LV.sky[0]); skyMat.uniforms.bottom.value.set(LV.sky[1]);
   scene.fog = new THREE.Fog(LV.fog[0], LV.fog[1], LV.fog[2]);
   sun.color.set(LV.sun[0]); sun.intensity = LV.sun[1];
@@ -398,11 +473,15 @@ const PREY_LOOKS = [
 const FOES = {
   caveman: { build: buildCaveman, rad: 0.4, scale: 1, speed: 0.62, sight: 22, sound: 'uga', emoji: '🧔', name: 'Höhlenmenschen' },
   cobra: { build: buildCobra, rad: 0.35, scale: 1.2, emoji: '🐍', name: 'Kobras' },
-  ptero: { build: buildPtero, rad: 0.7, scale: 1, speed: 0.8, sight: 30, sound: 'screech', emoji: '🦅', name: 'Flugsaurier' },
+  ptero: { build: buildPtero, rad: 0.7, scale: 1, speed: 0.8, sight: 30, sound: 'screech', emoji: '🦅', name: 'Flugsaurier', fly: true },
   scorpion: { build: buildScorpion, rad: 0.55, scale: 1, speed: 0.6, sight: 18, sound: 'clack', emoji: '🦂', name: 'Riesenskorpione' },
   tiger: { build: buildTiger, rad: 0.55, scale: 1, speed: 0.5, sight: 24, sound: 'growl', emoji: '🐯', name: 'Säbelzahntiger' },
+  crab: { build: buildCrab, rad: 0.6, scale: 1, speed: 0.62, sight: 18, sound: 'clack', emoji: '🦀', name: 'Riesenkrabben' },
+  croc: { build: buildCroc, rad: 0.6, scale: 1, speed: 0.55, sight: 16, sound: 'snap', emoji: '🐊', name: 'Krokodile' },
+  bat: { build: buildBat, rad: 0.6, scale: 1, speed: 0.78, sight: 28, sound: 'squeak', emoji: '🦇', name: 'Riesenfledermäuse', fly: true },
   lizard: { build: buildLizard, rad: 0.45, scale: 1, speed: 0.66, sight: 20, sound: 'sizzle', emoji: '🦎', name: 'Feuerechsen' },
 };
+const flies = c => !!(FOES[c.kind] && FOES[c.kind].fly);
 function makeCreature(kind, size, x, z) {
   let model, rad = 0.55, scale = 1;
   if (kind === 'dino') {
@@ -444,7 +523,7 @@ function populate() {
   clearCreatures();
   for (let i = 0; i < LV.prey; i++) spawnPrey();
   for (let i = 0; i < LV.danger; i++) spawnDanger();
-  for (const [kind, n] of Object.entries(LV.foes)) for (let i = 0; i < n; i++) { const [x, z] = freeSpot(kind === 'cobra' ? 28 : 35); const c = makeCreature(kind, 1, x, z); if (kind === 'ptero') c.alt = 8 * c.scale; }
+  for (const [kind, n] of Object.entries(LV.foes)) for (let i = 0; i < n; i++) { const [x, z] = freeSpot(kind === 'cobra' ? 28 : 35); const c = makeCreature(kind, 1, x, z); if (flies(c)) c.alt = 8 * c.scale; }
 }
 let manageT = 0;
 function manageCreatures(dt) {
@@ -503,12 +582,12 @@ function updateCreatures(dt, t, playing) {
         if (!c.chasing) { c.chasing = true; Snd.play('roar', clamp(1 - dist / 40, 0.2, 1)); dangerAlert(); }
         if (c.chaseT > 9) { c.rest = 4; c.chaseT = 0; }
       } else { c.chasing = false; c.chaseT = 0; }
-    } else if (c.kind === 'ptero') {
+    } else if (flies(c)) {
       // kreist oben, stürzt sich herab, wenn der Dino nah ist
-      const F = FOES.ptero;
+      const F = FOES[c.kind];
       if (c.rest <= 0 && dist < F.sight * Math.max(1, c.scale * 0.6)) {
         desired = toP; spd = ps * F.speed; c.chaseT += dt;
-        if (!c.chasing) { c.chasing = true; Snd.play('screech', clamp(1 - dist / 40, 0.3, 1)); dangerAlert(); }
+        if (!c.chasing) { c.chasing = true; Snd.play(F.sound, clamp(1 - dist / 40, 0.3, 1)); dangerAlert(); }
         if (c.chaseT > 10) { c.rest = 5; c.chaseT = 0; }
       } else { c.chasing = false; desired = c.heading + 0.5; spd = 3 * c.scale; }
       const want = c.chasing && dist < 10 * c.scale ? 0.5 * c.scale : 8 * c.scale;
@@ -564,19 +643,19 @@ function updateCreatures(dt, t, playing) {
     c.kbx *= Math.pow(0.04, dt); c.kbz *= Math.pow(0.04, dt);
     pushOut(c, c.rad * 0.8, c.scale > 3 ? 0.6 : 0);
     for (const h of hazards) { const hx = c.x - h.x, hz = c.z - h.z, hd = Math.hypot(hx, hz); if (hd < h.r + c.rad) { c.x = h.x + hx / hd * (h.r + c.rad); c.z = h.z + hz / hd * (h.r + c.rad); c.wanderH += Math.PI; } }
-    c.y = groundH(c.x, c.z) + (c.kind === 'ptero' ? c.alt || 0 : 0);
+    c.y = groundH(c.x, c.z) + (flies(c) ? c.alt || 0 : 0);
     move = clamp(spd / (2.5 * (0.75 + 0.25 * c.scale)), 0, 1.3);
     c.model.position.set(c.x, c.y, c.z);
     c.model.rotation.y = c.heading;
     if (c.stun > 0) c.model.rotation.z = Math.sin(c.t * 8) * 0.12; else c.model.rotation.z = 0;
     if (c.kind === 'cobra') animateCobra(c.model, c.t, spd > 0.1 ? 1 : 0.2, c.raise, c.strikeK || 0);
-    else if (c.kind === 'ptero') animatePtero(c.model, c.t, 9, c.chasing && dist < 14 * c.scale ? 0.8 : 0);
+    else if (flies(c)) animatePtero(c.model, c.t, 9, c.chasing && dist < 14 * c.scale ? 0.8 : 0);
     else { const P = c.model.userData.parts; if (P.jaw) P.bite = c.chasing && dist < 6 ? (Math.sin(c.t * 10) * 0.5 + 0.5) : 0; animateModel(c.model, dt, move, c.t); }
     // Ring: grün = fressbar, rot = Gefahr, gelb = gleich groß
     const threat = isThreat(c);
     ringColor.set(c.kind !== 'dino' ? 0xff5a44 : rel < -0.25 ? 0x6fdc5a : rel > 0.25 ? 0xff5a44 : 0xf2c230);
     c.ring.material.color.copy(ringColor);
-    c.ring.position.set(c.x, c.y - (c.kind === 'ptero' ? c.alt || 0 : 0) + 0.08, c.z); c.ring.scale.setScalar(c.rad * 1.5 + 0.25);
+    c.ring.position.set(c.x, c.y - (flies(c) ? c.alt || 0 : 0) + 0.08, c.z); c.ring.scale.setScalar(c.rad * 1.5 + 0.25);
     c.ring.visible = playing;
     if (c.stars) {
       if (c.stun <= 0) dropStars(c);
@@ -597,7 +676,7 @@ function updateCreatures(dt, t, playing) {
       if (rel < -0.25) { eat(c); continue; }
       if (rel > 0.25) { if (c.rest <= 0) hurt(c, 'dino'); }
       else { const k = (pr + c.rad) / Math.max(dist, 0.01); c.x = player.x - dx * k; c.z = player.z - dz * k; }
-    } else if (c.kind !== 'cobra' && c.rest <= 0 && (c.kind !== 'ptero' || c.alt < 2 * c.scale)) hurt(c, c.kind);
+    } else if (c.kind !== 'cobra' && c.rest <= 0 && (!flies(c) || c.alt < 2 * c.scale)) hurt(c, c.kind);
   }
 }
 
@@ -790,6 +869,7 @@ function fade(fn) { const f = $('#fade'); f.classList.add('on'); setTimeout(() =
 function startAudio() { Snd.init(); }
 
 function toTitle() {
+  if (window.__dinoUpdate) { location.reload(); return; }
   game.mode = 'title'; $('#hud').hidden = true;
   buildWorld(0); clearCreatures();
   if (player.model) player.model.visible = false;
@@ -1148,6 +1228,7 @@ function frame(now) {
   updateFx(dt);
   if (tipTimer > 0) { tipTimer -= dt; if (tipTimer <= 0) $('#tip').classList.add('off'); }
   // Lava glüht, Rauch steigt
+  if (waterMesh) waterMesh.position.y = -1.6 + Math.sin(game.t * 0.8) * 0.12;
   for (const lm of lavaMats) lm.emissiveIntensity = 0.8 + Math.sin(game.t * 2) * 0.25;
   for (const s of smokes) { s.userData.t = (s.userData.t + dt * 0.04) % 1; const k = s.userData.t; s.position.set(-50 + Math.sin(k * 7) * 4 + k * 25, 75 + k * 70, -175 + k * 10); s.scale.setScalar(10 + k * 40); s.material.opacity = 0.55 * (1 - k); }
   updateParticles(dt, camPos.x, camPos.z, game.t);
@@ -1187,5 +1268,6 @@ toTitle(); snapCamera();
 requestAnimationFrame(frame);
 
 // zum Testen
+window.__dinoBusy = () => !['title', 'boot', 'select'].includes(game.mode);
 window.__dino = { game, player, creatures, LEVELS, showLevelCard, startLevel, chooseSpecies, eat, hurt, doAction, get LV() { return LV; } };
 })();

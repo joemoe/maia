@@ -179,7 +179,7 @@ p{margin:0;line-height:1.45;font-size:1.08rem}
 <!-- Titel -->
 <div class="ov" id="ovTitle" hidden>
   <div class="inner">
-    <span class="eyebrow">Ein Spiel von Maia</span>
+    <span class="eyebrow">Ein Spiel von Maia · Version 6</span>
     <h1>Kleiner Dino in großer Welt</h1>
     <p class="sub">Schlüpf aus dem Ei, fang kleinere Dinos und werde der größte Dino der Welt!</p>
     <div class="row">
@@ -275,6 +275,18 @@ p{margin:0;line-height:1.45;font-size:1.08rem}
 <div id="fade"></div>
 <div id="err" hidden><p>Hoppla, dieses Gerät kann leider keine 3D-Grafik anzeigen.<br>Probier es mit einem anderen Browser.</p></div>
 
+<script>
+// Neue Versionen sofort holen: Service Worker prüfen, und wenn eine neue Version da ist, im Menü neu laden
+if ('serviceWorker' in navigator) {
+  addEventListener('load', () => { navigator.serviceWorker.register('/sw.js', { scope: '/' }).then(r => { r.update(); setInterval(() => r.update(), 20 * 60 * 1000); }).catch(() => {}); });
+  let had = !!navigator.serviceWorker.controller, done = false;
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (!had) { had = true; return; }
+    if (done) return; done = true; window.__dinoUpdate = true;
+    if (!(window.__dinoBusy && window.__dinoBusy())) location.reload();
+  });
+}
+</script>
 <script src="three.min.js"></script>
 <script src="lib.js"></script>
 <script src="game.js"></script>
