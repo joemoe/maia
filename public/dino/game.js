@@ -12,19 +12,19 @@ const LEVELS = [
   { id: 'wald', name: 'Der grüne Urwald', short: 'Urwald', start: 1, goal: 4, seed: 1,
     sky: [0x6fb2e8, 0xd8ecd8], fog: [0xc8dcc4, 45, 200], sun: [0xfff1d0, 1.0], hemi: [0xcfe8ff, 0x4a5a2a, 0.75],
     ground: [0x5b8f3a, 0x3f6e2c, 0x7a6440], rock: 0x6f7268, terrain: { amp: 5, freq: 0.03, rim: 30 },
-    foes: { caveman: 3, cobra: 0 }, danger: 2, prey: 9, next: 'Jetzt geht es weiter in die heiße Wüste.' },
+    foes: { caveman: 2, ptero: 3 }, danger: 2, prey: 9, next: 'Jetzt geht es weiter in die heiße Wüste.' },
   { id: 'wueste', name: 'Die heiße Wüste', short: 'Wüste', start: 4, goal: 7, seed: 2,
     sky: [0x4f9fe0, 0xf5e2c0], fog: [0xf0dcb8, 60, 250], sun: [0xffe3b0, 1.2], hemi: [0xfff2dc, 0xc8a36a, 0.7],
     ground: [0xe3c48a, 0xd6ad6c, 0xc99a5a], rock: 0xb2643c, terrain: { amp: 4, freq: 0.025, rim: 26, dunes: 2.2 },
-    foes: { caveman: 0, cobra: 6 }, danger: 3, prey: 9, next: 'Brrr! Als Nächstes kommt das Eisland.' },
+    foes: { cobra: 4, scorpion: 3 }, danger: 3, prey: 9, next: 'Brrr! Als Nächstes kommt das Eisland.' },
   { id: 'schnee', name: 'Das Eisland', short: 'Eisland', start: 7, goal: 10, seed: 3,
     sky: [0x9fc4e4, 0xeef4fa], fog: [0xe6eef5, 40, 190], sun: [0xffffff, 0.9], hemi: [0xe8f2ff, 0xa8b8c8, 0.85],
     ground: [0xf2f6fa, 0xdfe8f0, 0xc5d3df], rock: 0x9fb4c6, terrain: { amp: 6, freq: 0.028, rim: 34 },
-    foes: { caveman: 4, cobra: 0 }, danger: 3, prey: 9, next: 'Jetzt wird es heiß: Auf zum Feuerberg!' },
+    foes: { caveman: 2, tiger: 3 }, danger: 3, prey: 9, next: 'Jetzt wird es heiß: Auf zum Feuerberg!' },
   { id: 'vulkan', name: 'Am Feuerberg', short: 'Feuerberg', start: 10, goal: 13, seed: 4,
     sky: [0x3a2430, 0xb0583a], fog: [0x6a3a30, 40, 240], sun: [0xffb080, 0.95], hemi: [0x907070, 0x301010, 0.65],
     ground: [0x4a3f3a, 0x2e2826, 0x6b3a2a], rock: 0x2b2725, terrain: { amp: 3, freq: 0.03, rim: 30 },
-    foes: { caveman: 2, cobra: 3 }, danger: 3, prey: 9, next: '' },
+    foes: { caveman: 1, cobra: 2, lizard: 4 }, danger: 3, prey: 9, next: '' },
 ];
 
 /* ------------------------------------------------------------------ */
@@ -394,14 +394,25 @@ const PREY_LOOKS = [
   () => buildThero({ base: 0x4aa0c8, stripe: 0x2a6a8c }), () => buildLanghals({ base: 0x8fb0c8, spot: 0x5a7a94, horns: false }),
   () => buildLanghals({ base: 0xc9a07a, spot: 0x8a6440, horns: false }), () => buildAnky({ base: 0x9a7a5a, knob: 0x5a3a2a, club: 0xc8b090 }), () => buildStego({ base: 0x8a8f9a, plate: 0x5a6a8a }),
 ];
+// Bösewichte: Maias drei Räuber plus je einer pro Welt
+const FOES = {
+  caveman: { build: buildCaveman, rad: 0.4, scale: 1, speed: 0.62, sight: 22, sound: 'uga', emoji: '🧔', name: 'Höhlenmenschen' },
+  cobra: { build: buildCobra, rad: 0.35, scale: 1.2, emoji: '🐍', name: 'Kobras' },
+  ptero: { build: buildPtero, rad: 0.7, scale: 1, speed: 0.8, sight: 30, sound: 'screech', emoji: '🦅', name: 'Flugsaurier' },
+  scorpion: { build: buildScorpion, rad: 0.55, scale: 1, speed: 0.6, sight: 18, sound: 'clack', emoji: '🦂', name: 'Riesenskorpione' },
+  tiger: { build: buildTiger, rad: 0.55, scale: 1, speed: 0.5, sight: 24, sound: 'growl', emoji: '🐯', name: 'Säbelzahntiger' },
+  lizard: { build: buildLizard, rad: 0.45, scale: 1, speed: 0.66, sight: 20, sound: 'sizzle', emoji: '🦎', name: 'Feuerechsen' },
+};
 function makeCreature(kind, size, x, z) {
   let model, rad = 0.55, scale = 1;
   if (kind === 'dino') {
     const big = size > player.size;
     model = big && Math.random() < 0.85 ? buildThero() : pick(PREY_LOOKS)();
     scale = sizeScale(size);
-  } else if (kind === 'caveman') { model = buildCaveman(); rad = 0.4; scale = 1; }
-  else { model = buildCobra(); rad = 0.35; scale = 1.2; }
+  } else {
+    // Bösewichte wachsen mit den Leveln mit, damit sie auch für einen großen Dino gefährlich bleiben
+    const F = FOES[kind]; model = F.build(); rad = F.rad; scale = F.scale * Math.max(1, sizeScale(LV.start) * 0.85);
+  }
   model.scale.setScalar(scale);
   const ring = new THREE.Mesh(GEO.ring, new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.8, depthWrite: false }));
   ring.renderOrder = 2;
@@ -433,8 +444,7 @@ function populate() {
   clearCreatures();
   for (let i = 0; i < LV.prey; i++) spawnPrey();
   for (let i = 0; i < LV.danger; i++) spawnDanger();
-  for (let i = 0; i < LV.foes.caveman; i++) { const [x, z] = freeSpot(35); makeCreature('caveman', 1, x, z); }
-  for (let i = 0; i < LV.foes.cobra; i++) { const [x, z] = freeSpot(28); makeCreature('cobra', 1, x, z); }
+  for (const [kind, n] of Object.entries(LV.foes)) for (let i = 0; i < n; i++) { const [x, z] = freeSpot(kind === 'cobra' ? 28 : 35); const c = makeCreature(kind, 1, x, z); if (kind === 'ptero') c.alt = 8 * c.scale; }
 }
 let manageT = 0;
 function manageCreatures(dt) {
@@ -493,17 +503,38 @@ function updateCreatures(dt, t, playing) {
         if (!c.chasing) { c.chasing = true; Snd.play('roar', clamp(1 - dist / 40, 0.2, 1)); dangerAlert(); }
         if (c.chaseT > 9) { c.rest = 4; c.chaseT = 0; }
       } else { c.chasing = false; c.chaseT = 0; }
-    } else if (c.kind === 'caveman') {
-      if (c.rest <= 0 && dist < 22) {
-        desired = toP; spd = ps * 0.62; c.chaseT += dt;
+    } else if (c.kind === 'ptero') {
+      // kreist oben, stürzt sich herab, wenn der Dino nah ist
+      const F = FOES.ptero;
+      if (c.rest <= 0 && dist < F.sight * Math.max(1, c.scale * 0.6)) {
+        desired = toP; spd = ps * F.speed; c.chaseT += dt;
+        if (!c.chasing) { c.chasing = true; Snd.play('screech', clamp(1 - dist / 40, 0.3, 1)); dangerAlert(); }
+        if (c.chaseT > 10) { c.rest = 5; c.chaseT = 0; }
+      } else { c.chasing = false; desired = c.heading + 0.5; spd = 3 * c.scale; }
+      const want = c.chasing && dist < 10 * c.scale ? 0.5 * c.scale : 8 * c.scale;
+      c.alt = lerp(c.alt || want, want, clamp(dt * (want < c.alt ? 1.2 : 0.6), 0, 1));
+    } else if (c.kind !== 'cobra') {
+      // Höhlenmensch, Skorpion, Säbelzahntiger, Feuerechse: laufen dem Dino hinterher
+      const F = FOES[c.kind];
+      c.tired = (c.tired || 0) - dt; c.pounce = (c.pounce || 0) - dt;
+      if (c.rest <= 0 && dist < F.sight * Math.max(1, c.scale * 0.6)) {
+        desired = toP; spd = ps * F.speed; c.chaseT += dt;
+        if (c.kind === 'tiger') {
+          // schleicht sich an, springt dann plötzlich los und ist danach müde
+          if (c.tired > 0) spd = ps * 0.2;
+          else if (c.pounce > 0) spd = ps * 1.05;
+          else if (dist < 12 * Math.max(1, c.scale * 0.5) && c.cd <= 0) { c.pounce = 1.3; c.pounced = true; c.cd = 4.5; Snd.play('growl', 0.8); }
+          if (c.pounced && c.pounce <= 0) { c.pounced = false; c.tired = 1.8; }
+        }
         if (!c.chasing) { c.chasing = true; dangerAlert(); }
-        c.ugaT -= dt; if (c.ugaT <= 0) { c.ugaT = rand(2.5, 4.5); Snd.play('uga', clamp(1 - dist / 30, 0.2, 1)); }
+        c.ugaT -= dt; if (c.ugaT <= 0) { c.ugaT = rand(2.5, 4.5); Snd.play(F.sound, clamp(1 - dist / 30, 0.2, 1)); }
         if (c.chaseT > 12) { c.rest = 5; c.chaseT = 0; }
       } else if (c.rest > 0) { desired = toP + Math.PI; spd = ps * 0.5; c.chasing = false; }
       else c.chasing = false;
+      if (c.kind === 'lizard' && Math.random() < dt * 3) burst(new THREE.Vector3(c.x, c.y + 0.5 * c.scale, c.z), 1, 0xff8a30, { speed: 0.5, up: 1.5, size: 0.25 * c.scale, g: 0, life: 0.8 });
     } else if (c.kind === 'cobra') {
-      const reach = 1.4 + pr;
-      const alert = dist < 9 && c.rest <= 0;
+      const reach = 1.4 * c.scale / 1.2 + pr;
+      const alert = dist < 9 * Math.max(1, c.scale * 0.5) && c.rest <= 0;
       c.raise = lerp(c.raise, alert ? 1 : 0, dt * 4);
       if (alert) {
         desired = toP;
@@ -533,18 +564,19 @@ function updateCreatures(dt, t, playing) {
     c.kbx *= Math.pow(0.04, dt); c.kbz *= Math.pow(0.04, dt);
     pushOut(c, c.rad * 0.8, c.scale > 3 ? 0.6 : 0);
     for (const h of hazards) { const hx = c.x - h.x, hz = c.z - h.z, hd = Math.hypot(hx, hz); if (hd < h.r + c.rad) { c.x = h.x + hx / hd * (h.r + c.rad); c.z = h.z + hz / hd * (h.r + c.rad); c.wanderH += Math.PI; } }
-    c.y = groundH(c.x, c.z);
+    c.y = groundH(c.x, c.z) + (c.kind === 'ptero' ? c.alt || 0 : 0);
     move = clamp(spd / (2.5 * (0.75 + 0.25 * c.scale)), 0, 1.3);
     c.model.position.set(c.x, c.y, c.z);
     c.model.rotation.y = c.heading;
     if (c.stun > 0) c.model.rotation.z = Math.sin(c.t * 8) * 0.12; else c.model.rotation.z = 0;
     if (c.kind === 'cobra') animateCobra(c.model, c.t, spd > 0.1 ? 1 : 0.2, c.raise, c.strikeK || 0);
+    else if (c.kind === 'ptero') animatePtero(c.model, c.t, 9, c.chasing && dist < 14 * c.scale ? 0.8 : 0);
     else { const P = c.model.userData.parts; if (P.jaw) P.bite = c.chasing && dist < 6 ? (Math.sin(c.t * 10) * 0.5 + 0.5) : 0; animateModel(c.model, dt, move, c.t); }
     // Ring: grün = fressbar, rot = Gefahr, gelb = gleich groß
     const threat = isThreat(c);
     ringColor.set(c.kind !== 'dino' ? 0xff5a44 : rel < -0.25 ? 0x6fdc5a : rel > 0.25 ? 0xff5a44 : 0xf2c230);
     c.ring.material.color.copy(ringColor);
-    c.ring.position.set(c.x, c.y + 0.08, c.z); c.ring.scale.setScalar(c.rad * 1.5 + 0.25);
+    c.ring.position.set(c.x, c.y - (c.kind === 'ptero' ? c.alt || 0 : 0) + 0.08, c.z); c.ring.scale.setScalar(c.rad * 1.5 + 0.25);
     c.ring.visible = playing;
     if (c.stars) {
       if (c.stun <= 0) dropStars(c);
@@ -555,7 +587,7 @@ function updateCreatures(dt, t, playing) {
     if (showBeacon && !c.beacon) { c.beacon = new THREE.Mesh(beaconGeo, beaconMat); c.beacon.renderOrder = 5; critters.add(c.beacon); }
     if (c.beacon) {
       c.beacon.visible = showBeacon;
-      if (showBeacon) { const top = c.y + (c.kind === 'dino' ? 2.6 * c.scale : 2.4) + 1 + Math.sin(c.t * 5) * 0.3; c.beacon.position.set(c.x, top, c.z); c.beacon.scale.setScalar(Math.max(1.4, c.scale)); c.beacon.rotation.y = c.t * 2; }
+      if (showBeacon) { const top = c.y + (c.kind === 'dino' ? 2.6 : 2.2) * c.scale + 1 + Math.sin(c.t * 5) * 0.3; c.beacon.position.set(c.x, top, c.z); c.beacon.scale.setScalar(Math.max(1.4, c.scale)); c.beacon.rotation.y = c.t * 2; }
     }
     // Berührung mit dem Spieler
     if (!playing || c.stun > 0) continue;
@@ -565,7 +597,7 @@ function updateCreatures(dt, t, playing) {
       if (rel < -0.25) { eat(c); continue; }
       if (rel > 0.25) { if (c.rest <= 0) hurt(c, 'dino'); }
       else { const k = (pr + c.rad) / Math.max(dist, 0.01); c.x = player.x - dx * k; c.z = player.z - dz * k; }
-    } else if (c.kind === 'caveman' && c.rest <= 0) hurt(c, 'caveman');
+    } else if (c.kind !== 'cobra' && c.rest <= 0 && (c.kind !== 'ptero' || c.alt < 2 * c.scale)) hurt(c, c.kind);
   }
 }
 
@@ -913,7 +945,7 @@ function endIntro() {
 }
 
 /* --- Level --- */
-const FOE_INFO = { dino: ['🦖', 'Große Dinos'], caveman: ['🧔', 'Höhlenmenschen'], cobra: ['🐍', 'Kobras'] };
+const FOE_INFO = { dino: ['🦖', 'Große Dinos'] }; for (const [k, F] of Object.entries(FOES)) FOE_INFO[k] = [F.emoji, F.name];
 function showLevelCard(i) {
   game.mode = 'levelcard'; buildWorld(i); clearCreatures();
   player.size = LV.start; player.food = 0; player.x = 0; player.z = 0; player.heading = 0; player.vel = 0; player.scale = sizeScale(player.size);
@@ -922,7 +954,7 @@ function showLevelCard(i) {
   camYaw = 0; snapCamera();
   $('#lvNo').textContent = 'Level ' + (i + 1) + ' von ' + LEVELS.length;
   $('#lvName').textContent = LV.name; $('#lvGoal').textContent = LV.goal;
-  const foes = ['dino', ...(LV.foes.caveman ? ['caveman'] : []), ...(LV.foes.cobra ? ['cobra'] : [])];
+  const foes = ['dino', ...Object.keys(LV.foes).filter(k => LV.foes[k] > 0)];
   $('#lvFoes').innerHTML = foes.map(f => `<span class="foe"><span>${FOE_INFO[f][0]}</span>${FOE_INFO[f][1]}</span>`).join('');
   $('#lvPower').innerHTML = '<b>Deine Superkraft:</b> ' + {
     lang: 'Rote Pfeile am Rand zeigen dir, woher Räuber kommen. Mit dem Knopf schaust du von ganz oben.',

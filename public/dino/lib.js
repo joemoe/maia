@@ -96,6 +96,10 @@ const Snd = {
       case 'hot': this.noise(t, 0.4, { type: 'highpass', f: 1500, vol: 0.3 }); this.tone(500, t, 0.3, { type: 'square', vol: 0.06, slide: 900, lp: 2000 }); break;
       case 'turbo': this.noise(t, 0.5, { f: 300, slide: 2500, q: 1.2, vol: 0.3, att: 0.05 }); [0, 4, 7, 12].forEach((n, i) => this.tone(440 * Math.pow(2, n / 12), t + i * 0.05, 0.2, { type: 'square', vol: 0.06, lp: 2500 })); break;
       case 'rattle': for (let i = 0; i < 8; i++) this.noise(t + i * 0.05, 0.05, { f: 2500 + (i % 2) * 900, q: 4, vol: 0.3 }); this.noise(t, 0.6, { f: 300, slide: 1800, q: 1, vol: 0.25, att: 0.05 }); break;
+      case 'screech': this.tone(1800, t, 0.5, { type: 'sawtooth', vol: 0.12 * v, slide: 900, bp: 1800, q: 3 }); break;
+      case 'clack': for (let i = 0; i < 4; i++) this.noise(t + i * 0.07, 0.04, { f: 3000, q: 6, vol: 0.3 * v }); break;
+      case 'growl': this.tone(80, t, 0.8, { type: 'sawtooth', vol: 0.3 * v, slide: 60, lp: 400, att: 0.1 }); this.noise(t, 0.7, { type: 'lowpass', f: 400, vol: 0.2 * v, att: 0.1 }); break;
+      case 'sizzle': this.noise(t, 0.6, { type: 'highpass', f: 5000, vol: 0.18 * v, att: 0.05 }); this.tone(200, t, 0.3, { type: 'square', vol: 0.05 * v, slide: 120, lp: 800 }); break;
       case 'look': [0, 7, 12].forEach((n, i) => this.tone(660 * Math.pow(2, n / 12), t + i * 0.06, 0.4, { vol: 0.1 })); break;
       case 'bird': { const f = rand(2200, 3400); for (let i = 0; i < 3; i++) this.tone(f, t + i * 0.12, 0.09, { vol: 0.035, slide: f * 1.3 }); break; }
       case 'bubble': this.tone(rand(120, 200), t, 0.2, { vol: 0.12, slide: rand(300, 400) }); break;
@@ -464,6 +468,113 @@ function buildCobra() {
   for (const sx of [-1, 1]) hood.add(mesh(GEO.lowSphere, M(0x3a2010), [sx * 0.42, 0.1, 0.8], [0.16, 0.16, 0.3]));
   root.userData.parts = { cobra: true, segs, head, hood, tongue, fangs, N };
   return finishModel(root, 1.0);
+}
+
+/* --- Flugsaurier (Urwald): kreist am Himmel und stürzt sich herab --- */
+function buildPtero() {
+  const root = new THREE.Group(), body = new THREE.Group(); root.add(body);
+  const skin = M(0xffffff, { map: skinTex(0x9a4a3a, 0x6a2a20, 'mottled') });
+  const wingM = M(0xc8704a, { side: THREE.DoubleSide, roughness: 0.7 }), beakM = M(0xe8c070);
+  body.add(mesh(GEO.sphere, skin, [0, 0, 0], [0.2, 0.18, 0.5]));
+  const head = new THREE.Group(); head.position.set(0, 0.14, 0.5); body.add(head);
+  head.add(mesh(GEO.sphere, skin, [0, 0, 0], [0.13, 0.12, 0.18]));
+  head.add(mesh(GEO.cone, beakM, [0, -0.02, 0.36], [0.055, 0.45, 0.055], [Math.PI / 2, 0, 0]));
+  head.add(mesh(GEO.cone, skin, [0, 0.1, -0.2], [0.035, 0.42, 0.08], [-2.1, 0, 0]));
+  eyes(head, 0.09, 0.05, 0.07, 0.04);
+  const wings = [];
+  for (const sx of [-1, 1]) {
+    const g = new THREE.Group(); g.position.set(sx * 0.14, 0.05, 0.05); body.add(g);
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.Float32BufferAttribute([0, 0, 0.32, sx * 1.8, 0, 0.05, 0, 0, -0.38, sx * 1.8, 0, 0.05, sx * 0.9, 0, -0.32, 0, 0, -0.38], 3));
+    geo.computeVertexNormals();
+    g.add(mesh(geo, wingM)); g.add(mesh(GEO.cyl, skin, [sx * 0.9, 0.01, 0.2], [0.03, 1.8, 0.03], [0, 0, Math.PI / 2 - sx * 0.1]));
+    wings.push({ g, sx });
+  }
+  body.add(mesh(GEO.cone, skin, [0, 0, -0.65], [0.06, 0.5, 0.06], [-Math.PI / 2, 0, 0]));
+  for (const sx of [-1, 1]) body.add(mesh(GEO.cyl, skin, [sx * 0.08, -0.2, -0.2], [0.025, 0.3, 0.025], [0.5, 0, 0]));
+  root.userData.parts = { ptero: true, body, wings, head };
+  return finishModel(root, 1.4);
+}
+function animatePtero(m, t, flap, dive) {
+  const P = m.userData.parts;
+  for (const w of P.wings) w.g.rotation.z = w.sx * (Math.sin(t * flap) * 0.6 * (1 - dive) + dive * 0.5);
+  P.body.rotation.x = dive * 0.6;
+}
+
+/* --- Riesenskorpion (Wüste) --- */
+function buildScorpion() {
+  const root = new THREE.Group(), body = new THREE.Group(); root.add(body);
+  const shell = M(0xffffff, { map: skinTex(0x5a2a1e, 0x8a4a28, 'bands'), roughness: 0.45 }), dark = M(0x2a140e, { roughness: 0.5 }), sting = M(0xf2c230, { roughness: 0.4 });
+  body.add(mesh(GEO.sphere, shell, [0, 0.28, 0], [0.32, 0.15, 0.42]));
+  body.add(mesh(GEO.sphere, shell, [0, 0.27, 0.36], [0.22, 0.12, 0.16]));
+  const legs = [];
+  for (let i = 0; i < 4; i++) for (const sx of [-1, 1]) {
+    const p = new THREE.Group(); p.position.set(sx * 0.25, 0.28, 0.2 - i * 0.16); body.add(p);
+    p.add(mesh(GEO.cyl, dark, [sx * 0.18, -0.1, 0], [0.025, 0.44, 0.025], [0, 0, sx * 1.05]));
+    legs.push({ p, ph: (i % 2 ? 0 : Math.PI) + (sx > 0 ? 0 : Math.PI) });
+  }
+  for (const sx of [-1, 1]) {
+    body.add(mesh(GEO.cyl, shell, [sx * 0.22, 0.27, 0.6], [0.04, 0.4, 0.04], [Math.PI / 2, 0, -sx * 0.6]));
+    body.add(mesh(GEO.sphere, shell, [sx * 0.34, 0.27, 0.82], [0.12, 0.08, 0.17]));
+    body.add(mesh(GEO.cone, dark, [sx * 0.3, 0.27, 1.0], [0.04, 0.18, 0.03], [Math.PI / 2, 0, 0]));
+    body.add(mesh(GEO.cone, dark, [sx * 0.39, 0.27, 0.98], [0.035, 0.15, 0.03], [Math.PI / 2, 0, 0]));
+  }
+  eyes(body, 0.07, 0.36, 0.48, 0.035);
+  const tail = new THREE.Group(); tail.position.set(0, 0.3, -0.38); body.add(tail);
+  for (let i = 0; i < 6; i++) { const a = i / 5 * 2.3; tail.add(mesh(GEO.sphere, shell, [0, Math.sin(a) * 0.5, -Math.cos(a) * 0.35 + 0.05], 0.1 - i * 0.008)); }
+  tail.add(mesh(GEO.cone, sting, [0, 0.3, 0.38], [0.05, 0.2, 0.05], [2.4, 0, 0]));
+  root.userData.parts = { body, legs, tail, freq: 16, amp: 0.4 };
+  return finishModel(root, 1.4);
+}
+
+/* --- Säbelzahntiger (Eisland) --- */
+function buildTiger() {
+  const root = new THREE.Group(), body = new THREE.Group(); root.add(body);
+  const fur = M(0xffffff, { map: skinTex(0xe08a2e, 0x2a1a10, 'stripes') }), white = M(0xf4ede0), dark = M(0x2a1a10);
+  body.add(mesh(GEO.sphere, fur, [0, 0.78, 0], [0.32, 0.32, 0.72]));
+  body.add(mesh(GEO.sphere, white, [0, 0.62, 0.05], [0.24, 0.16, 0.55]));
+  const legs = [];
+  [[0.2, 0.42, 0], [-0.2, 0.42, Math.PI], [0.2, -0.42, Math.PI], [-0.2, -0.42, 0]].forEach(([x, z, ph]) => {
+    const p = new THREE.Group(); p.position.set(x, 0.66, z); body.add(p);
+    p.add(mesh(GEO.cyl, fur, [0, -0.32, 0], [0.09, 0.64, 0.09]));
+    p.add(mesh(GEO.sphere, white, [0, -0.64, 0.04], [0.11, 0.06, 0.13]));
+    legs.push({ p, ph });
+  });
+  const head = new THREE.Group(); head.position.set(0, 1.0, 0.72); body.add(head);
+  head.add(mesh(GEO.sphere, fur, [0, 0, 0], [0.24, 0.22, 0.24]));
+  head.add(mesh(GEO.sphere, white, [0, -0.08, 0.17], [0.15, 0.1, 0.11]));
+  head.add(mesh(GEO.lowSphere, dark, [0, -0.02, 0.27], [0.05, 0.035, 0.03]));
+  for (const sx of [-1, 1]) {
+    head.add(mesh(GEO.cone, fur, [sx * 0.15, 0.2, -0.02], [0.07, 0.13, 0.04]));
+    head.add(mesh(GEO.cone, M_TOOTH, [sx * 0.06, -0.24, 0.22], [0.03, 0.24, 0.03], [Math.PI, 0, 0]));
+  }
+  eyes(head, 0.1, 0.06, 0.17, 0.045);
+  const tail = new THREE.Group(); tail.position.set(0, 0.9, -0.68); body.add(tail);
+  tail.add(new THREE.Mesh(taperTube([[0, 0, 0], [0, 0.15, -0.35], [0, 0.45, -0.5]], 0.07, 0.05, 10, 8), fur));
+  root.userData.parts = { body, legs, head, tail, freq: 10, amp: 0.65 };
+  return finishModel(root, 1.1);
+}
+
+/* --- Feuerechse (Feuerberg): glüht wie Lava --- */
+function buildLizard() {
+  const root = new THREE.Group(), body = new THREE.Group(); root.add(body);
+  const skin = M(0xffffff, { map: skinTex(0xd8401a, 0x401008, 'spots'), emissive: 0xff4a00, emissiveIntensity: 0.35 });
+  const glow = M(0xffd040, { emissive: 0xffa020, emissiveIntensity: 0.9 });
+  body.add(mesh(GEO.sphere, skin, [0, 0.3, 0], [0.25, 0.16, 0.6]));
+  const legs = [];
+  [[0.22, 0.3, 0], [-0.22, 0.3, Math.PI], [0.22, -0.3, Math.PI], [-0.22, -0.3, 0]].forEach(([x, z, ph]) => {
+    const p = new THREE.Group(); p.position.set(x, 0.3, z); body.add(p);
+    p.add(mesh(GEO.cyl, skin, [Math.sign(x) * 0.12, -0.13, 0], [0.05, 0.32, 0.05], [0, 0, Math.sign(x) * 0.9]));
+    legs.push({ p, ph });
+  });
+  for (let i = 0; i < 6; i++) body.add(mesh(GEO.cone, glow, [0, 0.45 - Math.abs(i - 2.5) * 0.01, 0.4 - i * 0.16], [0.04, 0.14, 0.04]));
+  const head = new THREE.Group(); head.position.set(0, 0.32, 0.62); body.add(head);
+  head.add(mesh(GEO.sphere, skin, [0, 0, 0.06], [0.17, 0.11, 0.24]));
+  eyes(head, 0.11, 0.06, 0.08, 0.045);
+  const tail = new THREE.Group(); tail.position.set(0, 0.3, -0.55); body.add(tail);
+  tail.add(new THREE.Mesh(taperTube([[0, 0, 0], [0.1, -0.08, -0.5], [-0.05, -0.18, -1.0]], 0.15, 0.03, 12, 8), skin));
+  root.userData.parts = { body, legs, head, tail, freq: 15, amp: 0.6 };
+  return finishModel(root, 1.2);
 }
 
 /* --- Animation (Laufen, Schwanzwedeln) --- */
