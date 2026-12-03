@@ -371,6 +371,7 @@ function setPlayerSpecies(sp) {
   player.species = sp;
   if (player.model) scene.remove(player.model);
   player.model = makePlayerModel(sp); scene.add(player.model);
+  $('#btnAction').hidden = sp === 'steg';
   $('#actLabel').textContent = { lang: 'Umschauen', anky: 'Keule!', steg: 'Turbo!' }[sp];
   $('#actIcon').innerHTML = sp === 'lang'
     ? '<path d="M4 24 Q24 6 44 24 Q24 42 4 24Z" fill="none" stroke="currentColor" stroke-width="4"/><circle cx="24" cy="24" r="7" fill="currentColor"/>'
@@ -380,7 +381,9 @@ function setPlayerSpecies(sp) {
 const pRadius = () => (player.species === 'lang' ? 0.55 : 0.62) * player.scale;
 // Grundtempo für alle (danach richten sich die anderen Tiere); der Stegosaurus ist schneller
 const pSpeed = () => 5.2 * (0.75 + 0.25 * player.scale);
-const myTopSpeed = () => pSpeed() * (player.species === 'steg' ? (player.turbo > 0 ? 1.9 : 1.15) : 1);
+// Der Stegosaurus läuft immer mit Turbo (Wunsch von Maia)
+const isTurbo = () => player.species === 'steg';
+const myTopSpeed = () => pSpeed() * (isTurbo() ? 1.9 : 1);
 
 /* ------------------------------------------------------------------ */
 /* Tiere                                                               */
@@ -608,10 +611,8 @@ function dangerAlert() {
 /* ------------------------------------------------------------------ */
 function doAction() {
   if (game.mode !== 'play' || player.cd > 0) return;
-  if (player.species === 'steg') {
-    player.cd = ACTION_CD.steg; player.turbo = 3; Snd.play('turbo');
-    floatText('Turbo!', new THREE.Vector3(player.x, player.y + player.scale * 2, player.z), 'b');
-  } else if (player.species === 'anky') {
+  if (player.species === 'steg') return; // Turbo ist immer an, kein Knopf nötig
+  if (player.species === 'anky') {
     player.cd = 1.1; player.spin = 0.5; player.clubAt = 0.2; Snd.play('whoosh');
   } else {
     player.cd = 7; player.look = 3.5; Snd.play('look');
@@ -906,14 +907,14 @@ function showLevelCard(i) {
   $('#lvPower').innerHTML = '<b>Deine Superkraft:</b> ' + {
     lang: 'Rote Pfeile am Rand zeigen dir, woher Räuber kommen. Mit dem Knopf schaust du von ganz oben.',
     anky: 'Drück den Knopf und hau Räuber mit deiner Keule weg!',
-    steg: 'Du bist schneller als alle anderen. Mit dem Knopf gibst du Turbo und flitzt davon!' }[player.species];
+    steg: 'Du läufst immer mit Turbo und bist schneller als alle anderen. Damit fängst du jeden kleinen Dino und rennst jedem Räuber davon!' }[player.species];
   show('#ovLevel'); Snd.setTheme(LV.id); Snd.setAmbient(LV.id);
 }
 function startLevel() {
   startAudio(); Snd.play('click');
   populate(); game.mode = 'play'; show(null); $('#hud').hidden = false;
   updateHud();
-  tip({ lang: 'Fang die Dinos mit grünem Ring! Pfeile zeigen dir Gefahr.', anky: 'Fang die Dinos mit grünem Ring! Haust du mit der Keule, werden alle schwindelig.', steg: 'Fang die Dinos mit grünem Ring! Mit Turbo bist du blitzschnell.' }[player.species], 5);
+  tip({ lang: 'Fang die Dinos mit grünem Ring! Pfeile zeigen dir Gefahr.', anky: 'Fang die Dinos mit grünem Ring! Haust du mit der Keule, werden alle schwindelig.', steg: 'Fang die Dinos mit grünem Ring! Du hast immer Turbo und bist blitzschnell.' }[player.species], 5);
 }
 function levelComplete() {
   if (game.mode !== 'play') return;
@@ -965,7 +966,7 @@ function snapCamera() { camTarget(camPos, camLook); }
 function updatePlayer(dt) {
   const inp = input();
   player.heading -= inp.x * 2.6 * dt * (inp.y < -0.1 ? -1 : 1);
-  const fwd = player.turbo > 0 ? Math.max(inp.y, 0.6) : inp.y; // im Turbo flitzt er auch ohne Gasgeben los
+  const fwd = inp.y;
   const target = fwd > 0 ? fwd * myTopSpeed() : fwd * pSpeed() * 0.5;
   player.vel = lerp(player.vel, target, clamp(dt * 8, 0, 1));
   player.x += (Math.sin(player.heading) * player.vel + player.kbx) * dt;
@@ -984,8 +985,8 @@ function updatePlayer(dt) {
   }
   player.scale = lerp(player.scale, sizeScale(player.size), clamp(dt * 3, 0, 1));
   player.invuln -= dt; player.cd -= dt; player.look -= dt; player.turbo -= dt;
-  if (player.turbo > 0 && Math.random() < dt * 25) burst(new THREE.Vector3(player.x - Math.sin(player.heading) * player.scale, player.y + 0.2, player.z - Math.cos(player.heading) * player.scale), 1, 0xd8c8a0, { puff: true, speed: 0.6, up: 1, size: 0.8 * player.scale, g: 0, life: 0.6 });
-  const fov = player.turbo > 0 ? 66 : 55; if (Math.abs(camera.fov - fov) > 0.1) { camera.fov = lerp(camera.fov, fov, clamp(dt * 4, 0, 1)); camera.updateProjectionMatrix(); } player.chomp = Math.max(0, player.chomp - dt);
+  if (isTurbo() && player.vel > 2 && Math.random() < dt * 25) burst(new THREE.Vector3(player.x - Math.sin(player.heading) * player.scale, player.y + 0.2, player.z - Math.cos(player.heading) * player.scale), 1, 0xd8c8a0, { puff: true, speed: 0.6, up: 1, size: 0.8 * player.scale, g: 0, life: 0.6 });
+  const fov = isTurbo() && player.vel > 2 ? 64 : 55; if (Math.abs(camera.fov - fov) > 0.1) { camera.fov = lerp(camera.fov, fov, clamp(dt * 4, 0, 1)); camera.updateProjectionMatrix(); } player.chomp = Math.max(0, player.chomp - dt);
   placePlayer();
   const P = player.model.userData.parts;
   P.chomp = player.chomp > 0 ? Math.sin(player.chomp / 0.35 * Math.PI) : 0;
@@ -995,12 +996,12 @@ function updatePlayer(dt) {
     P.tailLock = true; P.tail.rotation.y = Math.sin(k * Math.PI) * 0.8;
     if (player.clubAt > 0) { player.clubAt -= dt; if (player.clubAt <= 0) clubHit(); }
   } else P.tailLock = false;
-  animateModel(player.model, dt, clamp(Math.abs(player.vel) / pSpeed(), 0, player.turbo > 0 ? 1.8 : 1.2), game.t);
+  animateModel(player.model, dt, clamp(Math.abs(player.vel) / pSpeed(), 0, isTurbo() ? 1.8 : 1.2), game.t);
   player.model.visible = player.invuln > 0 ? Math.floor(player.invuln * 10) % 2 === 0 : true;
   // Kamera
   camYaw += angDiff(camYaw, player.heading) * clamp(dt * 2.5, 0, 1);
   camTarget(_ct, _cl);
-  camPos.lerp(_ct, clamp(dt * (player.turbo > 0 ? 9 : 4), 0, 1)); camLook.lerp(_cl, clamp(dt * 6, 0, 1));
+  camPos.lerp(_ct, clamp(dt * (isTurbo() ? 9 : 4), 0, 1)); camLook.lerp(_cl, clamp(dt * 6, 0, 1));
   // Aktionsknopf-Abklingzeit
   const max = ACTION_CD[player.species];
   const f = clamp(player.cd / max, 0, 1);
