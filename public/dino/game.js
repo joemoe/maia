@@ -364,20 +364,23 @@ function tip(text, secs = 4) { const t = $('#tip'); t.textContent = text; t.clas
 /* Spieler                                                             */
 /* ------------------------------------------------------------------ */
 const player = { species: 'lang', model: null, x: 0, z: 0, y: 0, heading: 0, vel: 0, size: 1, food: 0, scale: sizeScale(1),
-  invuln: 0, kbx: 0, kbz: 0, spin: 0, clubAt: 0, cd: 0, look: 0, chomp: 0, hotCd: 0 };
-function makePlayerModel(sp) { return sp === 'lang' ? buildLanghals() : buildAnky(); }
+  invuln: 0, kbx: 0, kbz: 0, spin: 0, clubAt: 0, cd: 0, look: 0, turbo: 0, chomp: 0, hotCd: 0 };
+const ACTION_CD = { lang: 7, anky: 1.1, steg: 6 };
+function makePlayerModel(sp) { return sp === 'lang' ? buildLanghals() : sp === 'steg' ? buildStego() : buildAnky(); }
 function setPlayerSpecies(sp) {
   player.species = sp;
   if (player.model) scene.remove(player.model);
   player.model = makePlayerModel(sp); scene.add(player.model);
-  const lang = sp === 'lang';
-  $('#actLabel').textContent = lang ? 'Umschauen' : 'Keule!';
-  $('#actIcon').innerHTML = lang
+  $('#actLabel').textContent = { lang: 'Umschauen', anky: 'Keule!', steg: 'Turbo!' }[sp];
+  $('#actIcon').innerHTML = sp === 'lang'
     ? '<path d="M4 24 Q24 6 44 24 Q24 42 4 24Z" fill="none" stroke="currentColor" stroke-width="4"/><circle cx="24" cy="24" r="7" fill="currentColor"/>'
+    : sp === 'steg' ? '<path d="M27 3 L9 27 H22 L18 45 L39 19 H26 Z" fill="currentColor"/>'
     : '<path d="M8 40 L26 22" stroke="currentColor" stroke-width="6" stroke-linecap="round"/><circle cx="31" cy="17" r="10" fill="currentColor"/><circle cx="38" cy="10" r="3.5" fill="currentColor"/><circle cx="24" cy="9" r="3.5" fill="currentColor"/><circle cx="39" cy="24" r="3.5" fill="currentColor"/>';
 }
-const pRadius = () => (player.species === 'anky' ? 0.62 : 0.55) * player.scale;
+const pRadius = () => (player.species === 'lang' ? 0.55 : 0.62) * player.scale;
+// Grundtempo für alle (danach richten sich die anderen Tiere); der Stegosaurus ist schneller
 const pSpeed = () => 5.2 * (0.75 + 0.25 * player.scale);
+const myTopSpeed = () => pSpeed() * (player.species === 'steg' ? (player.turbo > 0 ? 1.9 : 1.15) : 1);
 
 /* ------------------------------------------------------------------ */
 /* Tiere                                                               */
@@ -386,7 +389,7 @@ const creatures = [];
 const PREY_LOOKS = [
   () => buildThero({ base: 0x7a5cc4, stripe: 0x4b3690 }), () => buildThero({ base: 0xd0603a, stripe: 0x8c3a20 }),
   () => buildThero({ base: 0x4aa0c8, stripe: 0x2a6a8c }), () => buildLanghals({ base: 0x8fb0c8, spot: 0x5a7a94, horns: false }),
-  () => buildLanghals({ base: 0xc9a07a, spot: 0x8a6440, horns: false }), () => buildAnky({ base: 0x9a7a5a, knob: 0x5a3a2a, club: 0xc8b090 }),
+  () => buildLanghals({ base: 0xc9a07a, spot: 0x8a6440, horns: false }), () => buildAnky({ base: 0x9a7a5a, knob: 0x5a3a2a, club: 0xc8b090 }), () => buildStego({ base: 0x8a8f9a, plate: 0x5a6a8a }),
 ];
 function makeCreature(kind, size, x, z) {
   let model, rad = 0.55, scale = 1;
@@ -605,7 +608,10 @@ function dangerAlert() {
 /* ------------------------------------------------------------------ */
 function doAction() {
   if (game.mode !== 'play' || player.cd > 0) return;
-  if (player.species === 'anky') {
+  if (player.species === 'steg') {
+    player.cd = ACTION_CD.steg; player.turbo = 3; Snd.play('turbo');
+    floatText('Turbo!', new THREE.Vector3(player.x, player.y + player.scale * 2, player.z), 'b');
+  } else if (player.species === 'anky') {
     player.cd = 1.1; player.spin = 0.5; player.clubAt = 0.2; Snd.play('whoosh');
   } else {
     player.cd = 7; player.look = 3.5; Snd.play('look');
@@ -750,15 +756,14 @@ function toSelect() {
   fade(() => {
     game.mode = 'select'; clearCreatures(); buildWorld(game.startLevel || 0);
     Object.values(selModels).forEach(m => scene.remove(m));
-    selModels = { lang: buildLanghals(), anky: buildAnky() };
-    selModels.lang.position.set(-1.3, groundH(-1.3, 0), 0); selModels.anky.position.set(1.3, groundH(1.3, 0), 0);
-    selModels.lang.rotation.y = 0.35; selModels.anky.rotation.y = -0.35;
-    selModels.lang.scale.setScalar(1.9); selModels.anky.scale.setScalar(1.9);
-    scene.add(selModels.lang, selModels.anky);
+    selModels = { lang: buildLanghals(), anky: buildAnky(), steg: buildStego() };
+    [['lang', -2.3, 0.35], ['anky', 0, 0], ['steg', 2.3, -0.35]].forEach(([k, x, ry]) => {
+      const md = selModels[k]; md.position.set(x, groundH(x, 0), 0); md.rotation.y = ry; md.scale.setScalar(1.9); scene.add(md);
+    });
     show('#ovSelect'); Snd.setTheme('title');
   });
 }
-function hoverSpecies(sp) { selHover = sp; $('#cardLang').classList.toggle('gp', sp === 'lang'); $('#cardAnky').classList.toggle('gp', sp === 'anky'); }
+function hoverSpecies(sp) { selHover = sp; document.querySelectorAll('#ovSelect .card').forEach(c => c.classList.toggle('gp', c.dataset.sp === sp)); }
 function chooseSpecies(sp) {
   startAudio(); Snd.play('grow');
   setPlayerSpecies(sp);
@@ -891,23 +896,24 @@ const FOE_INFO = { dino: ['🦖', 'Große Dinos'], caveman: ['🧔', 'Höhlenmen
 function showLevelCard(i) {
   game.mode = 'levelcard'; buildWorld(i); clearCreatures();
   player.size = LV.start; player.food = 0; player.x = 0; player.z = 0; player.heading = 0; player.vel = 0; player.scale = sizeScale(player.size);
-  player.kbx = player.kbz = 0; player.invuln = 0; player.cd = 0; player.look = 0; player.spin = 0;
+  player.kbx = player.kbz = 0; player.invuln = 0; player.cd = 0; player.look = 0; player.spin = 0; player.turbo = 0; camera.fov = 55; camera.updateProjectionMatrix();
   if (player.model) { player.model.visible = true; placePlayer(); }
   camYaw = 0; snapCamera();
   $('#lvNo').textContent = 'Level ' + (i + 1) + ' von ' + LEVELS.length;
   $('#lvName').textContent = LV.name; $('#lvGoal').textContent = LV.goal;
   const foes = ['dino', ...(LV.foes.caveman ? ['caveman'] : []), ...(LV.foes.cobra ? ['cobra'] : [])];
   $('#lvFoes').innerHTML = foes.map(f => `<span class="foe"><span>${FOE_INFO[f][0]}</span>${FOE_INFO[f][1]}</span>`).join('');
-  $('#lvPower').innerHTML = player.species === 'lang'
-    ? '<b>Deine Superkraft:</b> Rote Pfeile am Rand zeigen dir, woher Räuber kommen. Mit dem Knopf schaust du von ganz oben.'
-    : '<b>Deine Superkraft:</b> Drück den Knopf und hau Räuber mit deiner Keule weg!';
+  $('#lvPower').innerHTML = '<b>Deine Superkraft:</b> ' + {
+    lang: 'Rote Pfeile am Rand zeigen dir, woher Räuber kommen. Mit dem Knopf schaust du von ganz oben.',
+    anky: 'Drück den Knopf und hau Räuber mit deiner Keule weg!',
+    steg: 'Du bist schneller als alle anderen. Mit dem Knopf gibst du Turbo und flitzt davon!' }[player.species];
   show('#ovLevel'); Snd.setTheme(LV.id); Snd.setAmbient(LV.id);
 }
 function startLevel() {
   startAudio(); Snd.play('click');
   populate(); game.mode = 'play'; show(null); $('#hud').hidden = false;
   updateHud();
-  tip(player.species === 'lang' ? 'Fang die Dinos mit grünem Ring! Pfeile zeigen dir Gefahr.' : 'Fang die Dinos mit grünem Ring! Haust du mit der Keule, werden alle schwindelig.', 5);
+  tip({ lang: 'Fang die Dinos mit grünem Ring! Pfeile zeigen dir Gefahr.', anky: 'Fang die Dinos mit grünem Ring! Haust du mit der Keule, werden alle schwindelig.', steg: 'Fang die Dinos mit grünem Ring! Mit Turbo bist du blitzschnell.' }[player.species], 5);
 }
 function levelComplete() {
   if (game.mode !== 'play') return;
@@ -959,7 +965,8 @@ function snapCamera() { camTarget(camPos, camLook); }
 function updatePlayer(dt) {
   const inp = input();
   player.heading -= inp.x * 2.6 * dt * (inp.y < -0.1 ? -1 : 1);
-  const target = inp.y > 0 ? inp.y * pSpeed() : inp.y * pSpeed() * 0.5;
+  const fwd = player.turbo > 0 ? Math.max(inp.y, 0.6) : inp.y; // im Turbo flitzt er auch ohne Gasgeben los
+  const target = fwd > 0 ? fwd * myTopSpeed() : fwd * pSpeed() * 0.5;
   player.vel = lerp(player.vel, target, clamp(dt * 8, 0, 1));
   player.x += (Math.sin(player.heading) * player.vel + player.kbx) * dt;
   player.z += (Math.cos(player.heading) * player.vel + player.kbz) * dt;
@@ -976,7 +983,9 @@ function updatePlayer(dt) {
     }
   }
   player.scale = lerp(player.scale, sizeScale(player.size), clamp(dt * 3, 0, 1));
-  player.invuln -= dt; player.cd -= dt; player.look -= dt; player.chomp = Math.max(0, player.chomp - dt);
+  player.invuln -= dt; player.cd -= dt; player.look -= dt; player.turbo -= dt;
+  if (player.turbo > 0 && Math.random() < dt * 25) burst(new THREE.Vector3(player.x - Math.sin(player.heading) * player.scale, player.y + 0.2, player.z - Math.cos(player.heading) * player.scale), 1, 0xd8c8a0, { puff: true, speed: 0.6, up: 1, size: 0.8 * player.scale, g: 0, life: 0.6 });
+  const fov = player.turbo > 0 ? 66 : 55; if (Math.abs(camera.fov - fov) > 0.1) { camera.fov = lerp(camera.fov, fov, clamp(dt * 4, 0, 1)); camera.updateProjectionMatrix(); } player.chomp = Math.max(0, player.chomp - dt);
   placePlayer();
   const P = player.model.userData.parts;
   P.chomp = player.chomp > 0 ? Math.sin(player.chomp / 0.35 * Math.PI) : 0;
@@ -986,14 +995,14 @@ function updatePlayer(dt) {
     P.tailLock = true; P.tail.rotation.y = Math.sin(k * Math.PI) * 0.8;
     if (player.clubAt > 0) { player.clubAt -= dt; if (player.clubAt <= 0) clubHit(); }
   } else P.tailLock = false;
-  animateModel(player.model, dt, clamp(Math.abs(player.vel) / pSpeed(), 0, 1.2), game.t);
+  animateModel(player.model, dt, clamp(Math.abs(player.vel) / pSpeed(), 0, player.turbo > 0 ? 1.8 : 1.2), game.t);
   player.model.visible = player.invuln > 0 ? Math.floor(player.invuln * 10) % 2 === 0 : true;
   // Kamera
   camYaw += angDiff(camYaw, player.heading) * clamp(dt * 2.5, 0, 1);
   camTarget(_ct, _cl);
-  camPos.lerp(_ct, clamp(dt * 4, 0, 1)); camLook.lerp(_cl, clamp(dt * 6, 0, 1));
+  camPos.lerp(_ct, clamp(dt * (player.turbo > 0 ? 9 : 4), 0, 1)); camLook.lerp(_cl, clamp(dt * 6, 0, 1));
   // Aktionsknopf-Abklingzeit
-  const max = player.species === 'anky' ? 1.1 : 7;
+  const max = ACTION_CD[player.species];
   const f = clamp(player.cd / max, 0, 1);
   $('#cdRing').setAttribute('stroke-dashoffset', String(289 * (1 - f)));
   $('#cdRing').style.opacity = f > 0 ? 1 : 0;
@@ -1055,8 +1064,8 @@ function frame(now) {
       const a = game.t * 0.05; camPos.set(Math.sin(a) * 30, groundH(0, 0) + 24, Math.cos(a) * 30); camLook.set(0, groundH(0, 0) + 2, 0);
     } else if (m === 'select') {
       const port = camera.aspect < 1; const h0 = groundH(0, 0);
-      camPos.lerp(new THREE.Vector3(0, h0 + (port ? 2.4 : 1.8), port ? 8.5 : 4.6), 0.1); camLook.set(0, h0 + (port ? 1.9 : 1.15), 0);
-      for (const sp of ['lang', 'anky']) {
+      camPos.lerp(new THREE.Vector3(0, h0 + (port ? 3.4 : 2.1), port ? 11.5 : 6.6), 0.1); camLook.set(0, h0 + (port ? 2.6 : 1.2), 0);
+      for (const sp of ['lang', 'anky', 'steg']) {
         const md = selModels[sp]; if (!md) continue;
         const hov = selHover === sp;
         md.position.y = groundH(md.position.x, 0) + (hov ? Math.abs(Math.sin(game.t * 6)) * 0.3 : 0);

@@ -94,6 +94,7 @@ const Snd = {
       case 'roar': this.tone(95 * rand(0.9, 1.1), t, 0.9, { type: 'sawtooth', vol: 0.32 * v, slide: 55, lp: 700, att: 0.05 }); this.noise(t, 0.8, { type: 'lowpass', f: 700, vol: 0.25 * v, att: 0.05 }); break;
       case 'ping': this.tone(1320, t, 0.25, { vol: 0.12 }); this.tone(1760, t + 0.08, 0.3, { vol: 0.08 }); break;
       case 'hot': this.noise(t, 0.4, { type: 'highpass', f: 1500, vol: 0.3 }); this.tone(500, t, 0.3, { type: 'square', vol: 0.06, slide: 900, lp: 2000 }); break;
+      case 'turbo': this.noise(t, 0.5, { f: 300, slide: 2500, q: 1.2, vol: 0.3, att: 0.05 }); [0, 4, 7, 12].forEach((n, i) => this.tone(440 * Math.pow(2, n / 12), t + i * 0.05, 0.2, { type: 'square', vol: 0.06, lp: 2500 })); break;
       case 'look': [0, 7, 12].forEach((n, i) => this.tone(660 * Math.pow(2, n / 12), t + i * 0.06, 0.4, { vol: 0.1 })); break;
       case 'bird': { const f = rand(2200, 3400); for (let i = 0; i < 3; i++) this.tone(f, t + i * 0.12, 0.09, { vol: 0.035, slide: f * 1.3 }); break; }
       case 'bubble': this.tone(rand(120, 200), t, 0.2, { vol: 0.12, slide: rand(300, 400) }); break;
@@ -338,6 +339,39 @@ function buildAnky(o = {}) {
   for (let i = 1; i <= 3; i++) for (const sx of [-1, 1]) tail.add(mesh(GEO.cone, knobM, [sx * (0.17 - i * 0.03), -0.05 * i, -i * 0.3], [0.04, 0.14, 0.04], [0, 0, -sx * Math.PI / 2]));
   root.userData.parts = { body, legs, head, tail, club, freq: 10, amp: 0.5 };
   return finishModel(root, 0.75);
+}
+
+/* --- Stegosaurus (Platten auf dem Rücken, Stacheln am Schwanz, superschnell) --- */
+function buildStego(o = {}) {
+  const base = o.base || 0x5f9a6a, plate = o.plate || 0xe8862a;
+  const root = new THREE.Group(), body = new THREE.Group(); root.add(body);
+  const skin = M(0xffffff, { map: skinTex(base, shade(base, 0.7), 'mottled') });
+  const plateM = M(plate, { roughness: 0.6 }), dark = M(shade(base, 0.5)), spikeM = M(0xf0e6d0, { roughness: 0.5 });
+  body.add(mesh(GEO.sphere, skin, [0, 1.0, -0.05], [0.48, 0.5, 0.95], [0.1, 0, 0]));
+  // Rückenplatten, abwechselnd links und rechts, in der Mitte am größten
+  for (let i = 0; i < 9; i++) {
+    const f = i / 8, z = lerp(0.7, -0.95, f), hgt = 0.14 + 0.2 * Math.sin(f * Math.PI);
+    const y = 1.0 + 0.5 * Math.sqrt(Math.max(0, 1 - (z / 1.0) ** 2)) + hgt * 0.55 - 0.05;
+    for (const sx of (i % 2 ? [1] : [-1])) body.add(mesh(GEO.sphere, plateM, [sx * 0.07, y, z], [0.03, hgt, hgt * 0.75], [0, 0, -sx * 0.15]));
+  }
+  const legs = [];
+  [[0.3, 0.55, 0, 0.72], [-0.3, 0.55, Math.PI, 0.72], [0.3, -0.55, Math.PI, 0.98], [-0.3, -0.55, 0, 0.98]].forEach(([x, z, ph, h]) => {
+    const p = new THREE.Group(); p.position.set(x, h, z);
+    p.add(mesh(GEO.cyl, skin, [0, -h / 2, 0], [0.12, h, 0.12]));
+    p.add(mesh(GEO.sphere, dark, [0, -h, 0.04], [0.14, 0.07, 0.17]));
+    body.add(p); legs.push({ p, ph });
+  });
+  const neck = new THREE.Group(); neck.position.set(0, 0.95, 0.75); body.add(neck);
+  neck.add(new THREE.Mesh(taperTube([[0, 0, 0], [0, -0.1, 0.25], [0, -0.22, 0.45]], 0.22, 0.13, 8), skin));
+  const head = new THREE.Group(); head.position.set(0, -0.24, 0.55); neck.add(head);
+  head.add(mesh(GEO.sphere, skin, [0, 0, 0.05], [0.15, 0.13, 0.24]));
+  head.add(mesh(GEO.lowSphere, dark, [0, -0.06, 0.25], [0.06, 0.015, 0.03]));
+  eyes(head, 0.11, 0.05, 0.08, 0.045);
+  const tail = new THREE.Group(); tail.position.set(0, 1.0, -0.9); body.add(tail);
+  tail.add(new THREE.Mesh(taperTube([[0, 0, 0], [0, -0.12, -0.55], [0, -0.3, -1.05], [0, -0.38, -1.4]], 0.24, 0.06), skin));
+  [[1, -1.2], [-1, -1.2], [1, -1.38], [-1, -1.38]].forEach(([sx, z]) => tail.add(mesh(GEO.cone, spikeM, [sx * 0.12, -0.3, z], [0.04, 0.32, 0.04], [0.5, 0, -sx * 1.0])));
+  root.userData.parts = { body, legs, neck, head, tail, freq: 11, amp: 0.6 };
+  return finishModel(root, 0.62);
 }
 
 /* --- Raubdino / Laufdino (zweibeinig, wie der große grüne Dino) --- */
