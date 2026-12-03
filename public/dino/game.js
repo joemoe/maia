@@ -366,16 +366,16 @@ function tip(text, secs = 4) { const t = $('#tip'); t.textContent = text; t.clas
 const player = { species: 'lang', model: null, x: 0, z: 0, y: 0, heading: 0, vel: 0, size: 1, food: 0, scale: sizeScale(1),
   invuln: 0, kbx: 0, kbz: 0, spin: 0, clubAt: 0, cd: 0, look: 0, turbo: 0, chomp: 0, hotCd: 0 };
 const ACTION_CD = { lang: 7, anky: 1.1, steg: 6 };
+let dustTrail = []; // Rennspur des Stegosaurus: Punkte, an denen Räuber nichts mehr sehen
 function makePlayerModel(sp) { return sp === 'lang' ? buildLanghals() : sp === 'steg' ? buildStego() : buildAnky(); }
 function setPlayerSpecies(sp) {
   player.species = sp;
   if (player.model) scene.remove(player.model);
   player.model = makePlayerModel(sp); scene.add(player.model);
-  $('#btnAction').hidden = sp === 'steg';
-  $('#actLabel').textContent = { lang: 'Umschauen', anky: 'Keule!', steg: 'Turbo!' }[sp];
+  $('#actLabel').textContent = { lang: 'Umschauen', anky: 'Keule!', steg: 'Wirbel!' }[sp];
   $('#actIcon').innerHTML = sp === 'lang'
     ? '<path d="M4 24 Q24 6 44 24 Q24 42 4 24Z" fill="none" stroke="currentColor" stroke-width="4"/><circle cx="24" cy="24" r="7" fill="currentColor"/>'
-    : sp === 'steg' ? '<path d="M27 3 L9 27 H22 L18 45 L39 19 H26 Z" fill="currentColor"/>'
+    : sp === 'steg' ? '<path d="M6 36 L12 20 L18 32 L24 12 L30 32 L36 20 L42 36 Z" fill="currentColor"/><path d="M4 42 Q24 34 44 42" stroke="currentColor" stroke-width="4" fill="none" stroke-linecap="round"/>'
     : '<path d="M8 40 L26 22" stroke="currentColor" stroke-width="6" stroke-linecap="round"/><circle cx="31" cy="17" r="10" fill="currentColor"/><circle cx="38" cy="10" r="3.5" fill="currentColor"/><circle cx="24" cy="9" r="3.5" fill="currentColor"/><circle cx="39" cy="24" r="3.5" fill="currentColor"/>';
 }
 const pRadius = () => (player.species === 'lang' ? 0.55 : 0.62) * player.scale;
@@ -472,13 +472,19 @@ function updateCreatures(dt, t, playing) {
     const c = creatures[i]; c.t += dt;
     const dx = player.x - c.x, dz = player.z - c.z, dist = Math.hypot(dx, dz);
     const toP = Math.atan2(dx, dz);
-    c.stun -= dt; c.rest -= dt; c.cd -= dt;
+    c.stun -= dt; c.rest -= dt; c.cd -= dt; c.scared = (c.scared || 0) - dt;
+    if (playing && c.chasing && dustTrail.length && isThreat(c) && dustTrail.some(p => Math.hypot(p.x - c.x, p.z - c.z) < p.r + c.rad)) {
+      c.chasing = false; c.rest = Math.max(c.rest, 3.5); c.strike = 0;
+      floatText('?', new THREE.Vector3(c.x, c.y + (c.kind === 'dino' ? 2.2 * c.scale : 2), c.z), 'w');
+    }
     let desired = null, spd = 0, move = 0;
     const rel = c.kind === 'dino' ? c.size - player.size : 1;
     if (c.stun > 0) {
       spd = 0;
     } else if (!playing) {
       // im Menü nur herumspazieren
+    } else if (c.scared > 0 && c.kind !== 'cobra') {
+      desired = toP + Math.PI; spd = ps * 0.75; c.chasing = false;
     } else if (c.kind === 'dino') {
       if (rel < -0.25 && dist < 13 + player.scale * 2.5) {
         desired = toP + Math.PI + Math.sin(c.t * 1.7) * 0.6; spd = ps * 0.78 * c.speedVar; c.chasing = false;
@@ -611,7 +617,21 @@ function dangerAlert() {
 /* ------------------------------------------------------------------ */
 function doAction() {
   if (game.mode !== 'play' || player.cd > 0) return;
-  if (player.species === 'steg') return; // Turbo ist immer an, kein Knopf nötig
+  if (player.species === 'steg') {
+    // Stachel-Wirbel + Rennspur (Maias Wahl). Turbo ist sowieso immer an.
+    player.cd = ACTION_CD.steg; player.wirbel = 0.8; player.trail = 5; Snd.play('rattle');
+    floatText('Wirbel!', new THREE.Vector3(player.x, player.y + player.scale * 2, player.z), 'b');
+    const R = 4 + 2.2 * player.scale; let n = 0;
+    for (const c of creatures) {
+      if (!isThreat(c)) continue;
+      const d = Math.hypot(c.x - player.x, c.z - player.z); if (d > R + c.rad) continue;
+      c.scared = 5; c.rest = Math.max(c.rest, 6); c.chasing = false; c.strike = 0; n++;
+      floatText('Huch!', new THREE.Vector3(c.x, c.y + (c.kind === 'dino' ? 2.2 * c.scale : 2), c.z), 'w');
+    }
+    burst(new THREE.Vector3(player.x, player.y + player.scale, player.z), 16, 0xe8862a, { speed: 5, up: 3, size: 0.45 });
+    if (n) shake = 0.25;
+    return;
+  }
   if (player.species === 'anky') {
     player.cd = 1.1; player.spin = 0.5; player.clubAt = 0.2; Snd.play('whoosh');
   } else {
@@ -897,7 +917,7 @@ const FOE_INFO = { dino: ['🦖', 'Große Dinos'], caveman: ['🧔', 'Höhlenmen
 function showLevelCard(i) {
   game.mode = 'levelcard'; buildWorld(i); clearCreatures();
   player.size = LV.start; player.food = 0; player.x = 0; player.z = 0; player.heading = 0; player.vel = 0; player.scale = sizeScale(player.size);
-  player.kbx = player.kbz = 0; player.invuln = 0; player.cd = 0; player.look = 0; player.spin = 0; player.turbo = 0; camera.fov = 55; camera.updateProjectionMatrix();
+  player.kbx = player.kbz = 0; player.invuln = 0; player.cd = 0; player.look = 0; player.spin = 0; player.turbo = 0; player.wirbel = 0; player.trail = 0; dustTrail = []; camera.fov = 55; camera.updateProjectionMatrix();
   if (player.model) { player.model.visible = true; placePlayer(); }
   camYaw = 0; snapCamera();
   $('#lvNo').textContent = 'Level ' + (i + 1) + ' von ' + LEVELS.length;
@@ -907,14 +927,14 @@ function showLevelCard(i) {
   $('#lvPower').innerHTML = '<b>Deine Superkraft:</b> ' + {
     lang: 'Rote Pfeile am Rand zeigen dir, woher Räuber kommen. Mit dem Knopf schaust du von ganz oben.',
     anky: 'Drück den Knopf und hau Räuber mit deiner Keule weg!',
-    steg: 'Du läufst immer mit Turbo und bist schneller als alle anderen. Damit fängst du jeden kleinen Dino und rennst jedem Räuber davon!' }[player.species];
+    steg: 'Du läufst immer mit Turbo. Mit dem Knopf schüttelst du deine Stacheln, dann erschrecken Räuber und laufen weg. Hinter dir bleibt eine Staubwolke, in der dich niemand sieht.' }[player.species];
   show('#ovLevel'); Snd.setTheme(LV.id); Snd.setAmbient(LV.id);
 }
 function startLevel() {
   startAudio(); Snd.play('click');
   populate(); game.mode = 'play'; show(null); $('#hud').hidden = false;
   updateHud();
-  tip({ lang: 'Fang die Dinos mit grünem Ring! Pfeile zeigen dir Gefahr.', anky: 'Fang die Dinos mit grünem Ring! Haust du mit der Keule, werden alle schwindelig.', steg: 'Fang die Dinos mit grünem Ring! Du hast immer Turbo und bist blitzschnell.' }[player.species], 5);
+  tip({ lang: 'Fang die Dinos mit grünem Ring! Pfeile zeigen dir Gefahr.', anky: 'Fang die Dinos mit grünem Ring! Haust du mit der Keule, werden alle schwindelig.', steg: 'Fang die Dinos mit grünem Ring! Der Wirbel-Knopf erschreckt Räuber.' }[player.species], 5);
 }
 function levelComplete() {
   if (game.mode !== 'play') return;
@@ -985,6 +1005,16 @@ function updatePlayer(dt) {
   }
   player.scale = lerp(player.scale, sizeScale(player.size), clamp(dt * 3, 0, 1));
   player.invuln -= dt; player.cd -= dt; player.look -= dt; player.turbo -= dt;
+  player.wirbel = (player.wirbel || 0) - dt; player.trail = (player.trail || 0) - dt;
+  const PP = player.model.userData.parts;
+  if (PP.plates) PP.plates.forEach((pl, i) => { pl.rotation.z = pl.userData.rz + (player.wirbel > 0 ? Math.sin(game.t * 40 + i) * 0.5 * player.wirbel : 0); });
+  for (const p of dustTrail) p.t -= dt;
+  dustTrail = dustTrail.filter(p => p.t > 0);
+  if (player.trail > 0) {
+    const last = dustTrail[dustTrail.length - 1];
+    if (!last || Math.hypot(last.x - player.x, last.z - player.z) > 1.2) dustTrail.push({ x: player.x, z: player.z, r: 1.5 + player.scale, t: 3 });
+    if (Math.random() < dt * 30) burst(new THREE.Vector3(player.x - Math.sin(player.heading) * player.scale * 1.2 + rand(-0.5, 0.5), player.y + 0.4 * player.scale, player.z - Math.cos(player.heading) * player.scale * 1.2 + rand(-0.5, 0.5)), 1, 0xcdbb94, { puff: true, speed: 0.4, up: 0.6, size: 2.2 * player.scale, g: 0, life: 2.5 });
+  }
   if (isTurbo() && player.vel > 2 && Math.random() < dt * 25) burst(new THREE.Vector3(player.x - Math.sin(player.heading) * player.scale, player.y + 0.2, player.z - Math.cos(player.heading) * player.scale), 1, 0xd8c8a0, { puff: true, speed: 0.6, up: 1, size: 0.8 * player.scale, g: 0, life: 0.6 });
   const fov = isTurbo() && player.vel > 2 ? 64 : 55; if (Math.abs(camera.fov - fov) > 0.1) { camera.fov = lerp(camera.fov, fov, clamp(dt * 4, 0, 1)); camera.updateProjectionMatrix(); } player.chomp = Math.max(0, player.chomp - dt);
   placePlayer();
