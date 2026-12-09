@@ -31,6 +31,7 @@ button.big{font:800 clamp(20px,3vw,28px) "Baloo 2",sans-serif;background:#2fa84f
 button.big:active{transform:translateY(4px);box-shadow:0 2px 0 #1b6e31}
 button:focus-visible{outline:4px solid #f3b81b;outline-offset:3px}
 #mute{position:absolute;right:10px;bottom:10px;font:700 15px "Baloo 2",sans-serif;background:#fff8e6cc;border:3px solid #c8902e;border-radius:12px;padding:4px 12px;min-height:44px;cursor:pointer;color:#3a2410}
+.cols{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:10px 0 2px}.cols button{width:46px;height:46px;border-radius:50% 50% 45% 45%;border:4px solid #2a1f1a;cursor:pointer;box-shadow:0 3px 0 #2a1f1a}.cols button[aria-pressed=true]{outline:4px solid #f3b81b;outline-offset:3px;transform:scale(1.12)}
 .help{font-size:15px;opacity:.85;margin-top:10px}
 @media (prefers-reduced-motion:reduce){button.big:active{transform:none}}
 </style>
@@ -43,6 +44,7 @@ button:focus-visible{outline:4px solid #f3b81b;outline-offset:3px}
     <p><b>Aufgabe 1: Fische für den König</b></p>
     <p>Oh nein! Der König hatte so großen Hunger, dass er <b>alle Vorräte aufgegessen</b> hat.</p>
     <p>Tauch im Burggraben nach Fischen und bring sie ihm. Wenn du auftauchst, wirfst du sie dem König ins Maul!</p>
+    <p><b>Welche Farbe hat dein Knecht?</b></p><div class="cols" id="cols"></div>
     <p class="help">Steuern: Maus, Finger oder Pfeiltasten. Achte auf deine Luft!</p>
     <button class="big" id="go">Los geht's!</button>
     <p class="help"><a href="/" style="color:#3a2410">⟵ zurück zu maia.games</a></p>
@@ -57,6 +59,12 @@ let dpr=1;
 function fit(){dpr=Math.min(2,window.devicePixelRatio||1);const r=cv.getBoundingClientRect();cv.width=Math.round(r.width*dpr);cv.height=Math.round(r.height*dpr)}
 const ro=new ResizeObserver(fit);ro.observe(cv);
 
+const KCOLS=['#ffc93c','#ff7eb6','#5ab8ff','#6fd35a','#ff9a3c','#b98cff','#f2f2f2'];
+let kcol=KCOLS[0];try{const c=localStorage.getItem('ganzoben-farbe');if(KCOLS.includes(c))kcol=c}catch(e){}
+function colRow(){return KCOLS.map(c=>'<button type="button" style="background:'+c+'" data-col="'+c+'" aria-label="Farbe" aria-pressed="'+(c===kcol)+'"></button>').join('')}
+function setCol(c){kcol=c;try{localStorage.setItem('ganzoben-farbe',c)}catch(e){}document.querySelectorAll('.cols button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.col===c));if(typeof kMat!=='undefined')kMat.color.set(c);sfx.catch()}
+card.addEventListener('click',e=>{const b=e.target.closest('[data-col]');if(b){audio();setCol(b.dataset.col)}});
+document.getElementById('cols').innerHTML=colRow();
 /* ---------- Sound ---------- */
 let ac=null,muted=false;
 function audio(){if(!ac){try{ac=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(ac&&ac.state==='suspended')ac.resume().catch(()=>{})}
@@ -215,7 +223,7 @@ const OL='#2a1f1a';
 function ol(w=3.5){cx.strokeStyle=OL;cx.lineWidth=w;cx.lineJoin='round';cx.stroke()}
 function blob(x,y,rx,ry,col){cx.fillStyle=col;cx.beginPath();cx.ellipse(x,y,rx,ry,0,0,7);cx.fill();ol()}
 function drawKnecht(){cx.save();cx.translate(k.x,k.y+(k.under?0:Math.sin(clock*3)*3));
-  const swim=k.under,body='#ffc93c';cx.scale(k.dir*1.2,1.2);
+  const swim=k.under,body=kcol;cx.scale(k.dir*1.2,1.2);
   if(swim)cx.rotate(Math.PI/2*.92+Math.max(-.6,Math.min(.6,k.vy/500)));
   if(k.stun>0)cx.rotate(Math.sin(clock*20)*.15);
   const kk=Math.sin(k.kick)*(swim?7:3);
@@ -293,7 +301,7 @@ function draw(){const sc=cv.width/W;cx.setTransform(sc,0,0,cv.height/H,0,0);scen
     for(const p of pikes)drawPike(p);for(const c of crabs)drawCrab(c);drawKnecht();
     for(const t of thrown){if(t.delay>0)continue;const x=t.sx+(t.ex-t.sx)*t.t,y=t.sy+(t.ey-t.sy)*t.t-Math.sin(t.t*Math.PI)*140;if(t.f.boot)drawBoot(x,y,clock*8);else{cx.save();cx.translate(x,y);cx.rotate(clock*10);drawFish(0,0,1,t.f.col,.8,clock,t.f.gold);cx.restore()}}
     for(const p of parts){cx.globalAlpha=Math.min(1,p.t*2);cx.fillStyle=p.col;if(p.sq)cx.fillRect(p.x,p.y,p.r*2,p.r);else{cx.beginPath();cx.arc(p.x,p.y,p.r,0,7);cx.fill()}}cx.globalAlpha=1;
-    for(const t of texts){cx.globalAlpha=Math.min(1,t.t*1.5);cx.font='800 '+t.size+'px "Baloo 2",sans-serif';cx.textAlign='center';cx.lineWidth=6;cx.strokeStyle='#3a2410';cx.strokeText(t.txt,t.x,t.y);cx.fillStyle=t.col;cx.fillText(t.txt,t.x,t.y)}cx.globalAlpha=1;
+    for(const t of texts){cx.globalAlpha=Math.min(1,t.t*1.5);cx.font='800 '+t.size+'px "Baloo 2",sans-serif';cx.textAlign='center';cx.lineJoin='round';cx.lineWidth=6;cx.strokeStyle='#3a2410';cx.strokeText(t.txt,t.x,t.y);cx.fillStyle=t.col;cx.fillText(t.txt,t.x,t.y)}cx.globalAlpha=1;
     for(const s of says){if(s.who==='king')bubbleText(MOUTH.x+50,MOUTH.y-58,s.txt,'#c0262d');else bubbleText(k.x+24,k.y-(k.under?96:120)-k.carry.length*16,s.txt,'#2f8f3a')}
     hud()}
   else drawKing();
@@ -302,9 +310,9 @@ function draw(){const sc=cv.width/W;cx.setTransform(sc,0,0,cv.height/H,0,0);scen
 /* ---------- Ablauf ---------- */
 function showEnd(){
   if(G.state==='won'){const r=G.time/G.cfg.time,st=r>.45?3:r>.2?2:1;
-    card.innerHTML='<h1>'+(st===3?'Mit Bravour!':'Geschafft!')+'</h1><div class="stars">'+[1,2,3].map(i=>i<=st?'★':'<span class="off">★</span>').join('')+'</div><p>Der König ist satt und glücklich. Du warst noch '+Math.ceil(G.time)+' Sekunden schnell!</p>'+(NEWS[G.level+1]?'<p><b>Nächstes Level:</b> '+NEWS[G.level+1]+'</p>':'<p>Der König hat jetzt noch MEHR Hunger…</p>')+'<button class="big" id="go">Nächstes Level</button><p class="help"><a href="#" id="again" style="color:#3a2410">Dieses Level nochmal</a></p>';
+    card.innerHTML='<h1>'+(st===3?'Mit Bravour!':'Geschafft!')+'</h1><div class="stars">'+[1,2,3].map(i=>i<=st?'★':'<span class="off">★</span>').join('')+'</div><p>Der König ist satt und glücklich. Du warst noch '+Math.ceil(G.time)+' Sekunden schnell!</p>'+(NEWS[G.level+1]?'<p><b>Nächstes Level:</b> '+NEWS[G.level+1]+'</p>':'<p>Der König hat jetzt noch MEHR Hunger…</p>')+'<div class="cols">'+colRow()+'</div><button class="big" id="go">Nächstes Level</button><p class="help"><a href="#" id="again" style="color:#3a2410">Dieses Level nochmal</a></p>';
     G.level++;document.getElementById('again').onclick=e=>{e.preventDefault();G.level--;go()}}
-  else{card.innerHTML='<h1>Oh nein!</h1><p>Die Zeit ist um und der König hat immer noch Hunger. Er hat '+G.score+' von '+G.cfg.goal+' Fischen bekommen.</p><p class="help">Tipp: Du kannst bis zu 3 Fische auf einmal tragen!</p><button class="big" id="go">Nochmal!</button>'}
+  else{card.innerHTML='<h1>Oh nein!</h1><p>Die Zeit ist um und der König hat immer noch Hunger. Er hat '+G.score+' von '+G.cfg.goal+' Fischen bekommen.</p><p class="help">Tipp: Du kannst bis zu 3 Fische auf einmal tragen!</p><div class="cols">'+colRow()+'</div><button class="big" id="go">Nochmal!</button>'}
   G.state='menu2';ov.hidden=false;document.getElementById('go').onclick=go;document.getElementById('go').focus();
 }
 function go(){audio();sfx.splash();startLevel()}
