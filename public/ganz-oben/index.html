@@ -300,7 +300,7 @@ function renderFish(){
   KB.rotation.z=(swim?-Math.PI/2*.92-Math.max(-.6,Math.min(.6,k.vy/500))*-1:0)+(k.stun>0?Math.sin(clock*20)*.2:0);
   const kk=Math.sin(k.kick)*(swim?.18:.06);kFeet[0].position.y=-.8+kk;kFeet[1].position.y=-.8-kk;
   const ar=swim?Math.sin(k.kick*.7)*.25:Math.sin(clock*4)*.05,up=k.carry.length&&!swim;kArms.forEach((a,i)=>aimArm(a,(i?1:-1)*(up?.45:.52),up?.75:(i?-ar:ar),0));
-  kGog.visible=kStrap.visible=swim;
+  kGog.visible=kStrap.visible=false;
   // König
   const kc=king.face==='yuck'?'#8fcf4a':king.face==='mad'?'#d0281a':'#e8452c';kingMat.color.set(kc);
   const bob=king.dance>0?Math.sin(clock*14)*.2:Math.sin(clock*2)*.05;KG.position.y=KY+bob;KG.rotation.z=king.dance>0?Math.sin(clock*10)*.15:0;KG.rotation.y=Math.max(-.5,Math.min(.5,(k.x-178)/900));
