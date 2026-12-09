@@ -69,7 +69,8 @@ const sfx={
   burp(){if(!ac||muted)return;const t=ac.currentTime,o=ac.createOscillator(),l=ac.createOscillator(),lg=ac.createGain(),g=ac.createGain();o.type='sawtooth';o.frequency.setValueAtTime(95,t);o.frequency.linearRampToValueAtTime(70,t+.7);l.frequency.value=28;lg.gain.value=18;l.connect(lg).connect(o.frequency);g.gain.setValueAtTime(.001,t);g.gain.linearRampToValueAtTime(.35,t+.05);g.gain.exponentialRampToValueAtTime(.001,t+.75);o.connect(g).connect(ac.destination);o.start(t);l.start(t);o.stop(t+.8);l.stop(t+.8)},
   ouch(){tone(700,.25,'square',.15,200)},
   bubble(){tone(300+Math.random()*300,.08,'sine',.12,900)},
-  warn(){tone(880,.09,'triangle',.18);tone(880,.09,'triangle',.18,null,.15)},
+  warn(){tone(260,.12,'sine',.05,420);tone(300,.12,'sine',.04,480,.18)},
+  outOfAir(){[0,.12,.24,.36].forEach((d,i)=>tone(220+i*70,.12,'sine',.07,420+i*90,d))},
   yuck(){tone(260,.18,'square',.15,180);tone(200,.35,'square',.15,110,.2)},
   gold(){[660,880,1100,1320].forEach((f,i)=>tone(f,.15,'triangle',.18,null,i*.08))},
   win(){[523,659,784,1047,784,1047].forEach((f,i)=>tone(f,.22,'triangle',.2,null,i*.13))},
@@ -154,8 +155,8 @@ function update(dt){
   if(k.under)k.deep=true;if(atSurf&&k.deep){k.deep=false;sfx.splash();splash(k.x,SURF,18)}if(atSurf&&k.rescue){k.rescue=false;k.stun=.5;k.air=1;say('knecht','Puh! Luft!',1.2)}
   if(atSurf){k.air=Math.min(1,k.air+dt*1.2)}
   else if(play){k.air-=dt/G.cfg.air;
-    if(k.air<.3){k.warnT-=dt;if(k.warnT<=0){k.warnT=1;sfx.warn();if(!says.some(s=>s.who==='knecht'))say('knecht','Luft! Ich brauche Luft!',1)}}
-    if(k.air<=0){k.air=0;k.rescue=true;k.stun=.8;dropCarry();sfx.ouch();say('knecht','BLUBB BLUBB!',1.4);pop(k.x,k.y-40,'BLUBB!','#cfefff',36)}}
+    if(k.air<.3){k.warnT-=dt;if(k.warnT<=0){k.warnT=1.4;sfx.warn();if(!says.some(s=>s.who==='knecht'))say('knecht','Luft! Ich brauche Luft!',1)}}
+    if(k.air<=0){k.air=0;k.rescue=true;k.stun=.8;dropCarry();sfx.outOfAir();say('knecht','BLUBB BLUBB!',1.4);pop(k.x,k.y-40,'BLUBB!','#cfefff',36)}}
   if(Math.random()<dt*(k.under?3:0))bubbles.push({x:k.x+k.dir*16,y:k.y-14,r:2+Math.random()*4,t:3});
   // Abliefern
   if(atSurf&&k.carry.length&&k.stun<=0&&play){k.carry.forEach((f,i)=>thrown.push({sx:k.x,sy:SURF-10,ex:MOUTH.x,ey:MOUTH.y,t:0,d:.75,delay:i*.25,f,th:0}));k.carry=[];say('knecht','Hepp!',.8)}
