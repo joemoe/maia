@@ -255,11 +255,13 @@ const fishWorld=new THREE.Group();for(const o of [...scn.children])if(!o.isLight
 /* Knecht */
 const KN=new THREE.Group(),KB=new THREE.Group();KN.add(KB);KN.scale.setScalar(1.2);scn.add(KN);
 const kMat=mat(kcol),YEL=kMat;
-const kBody=at(mk(new THREE.CapsuleGeometry(.42,.75,8,16),YEL),0,0,0,KB);
+const kBody=at(mk(new THREE.CapsuleGeometry(.4,.42,8,16),YEL),0,-.27,0,KB);const kHeadM=mk(SPH,YEL);kHeadM.scale.setScalar(.37);at(kHeadM,0,.76,0,KB);
 const kFeet=[-1,1].map(i=>{const f=mk(SPH,YEL);f.scale.set(.17,.2,.17);return at(f,i*.2,-.8,0,KB)});
-const kArms=[-1,1].map(i=>{const a=mk(SPH,YEL);a.scale.set(.15,.21,.15);return at(a,i*.52,0,0,KB)});
-const kGog=mk(new THREE.CylinderGeometry(.2,.2,.1,18),new THREE.MeshPhongMaterial({color:0xbfe8ff,transparent:true,opacity:.85}));kGog.rotation.x=Math.PI/2;at(kGog,.12,.42,.4,KB);
-const kStrap=at(mk(new THREE.TorusGeometry(.43,.04,6,24),'#2a1f1a',0),0,.42,0,KB);kStrap.rotation.x=Math.PI/2;
+const kArms=[-1,1].map(i=>{const g=new THREE.Group();at(g,i*.4,.22,0,KB);at(mk(new THREE.CapsuleGeometry(.11,.52,6,10),YEL),0,-.37,0,g);const h=mk(SPH,YEL);h.scale.setScalar(.14);at(h,0,-.72,0,g);return g});
+const _sh=new THREE.Vector3(),_dn=new THREE.Vector3(0,-1,0);
+function aimArm(a,x,y,z){_sh.set(x-a.position.x,y-a.position.y,z-a.position.z);if(_sh.lengthSq()<1e-4)_sh.set(0,-1,0);a.quaternion.setFromUnitVectors(_dn,_sh.normalize())}
+const kGog=mk(new THREE.CylinderGeometry(.2,.2,.1,18),new THREE.MeshPhongMaterial({color:0xbfe8ff,transparent:true,opacity:.85}));kGog.rotation.x=Math.PI/2;at(kGog,.1,.8,.32,KB);
+const kStrap=at(mk(new THREE.TorusGeometry(.38,.04,6,24),'#2a1f1a',0),0,.8,0,KB);kStrap.rotation.x=Math.PI/2;
 /* König */
 const KX=wx(178),KY=wy(150),KZ=-3.45,KS=1.25;
 const KG=new THREE.Group();KG.scale.setScalar(KS);at(KG,KX,KY,KZ,scn);
@@ -297,7 +299,7 @@ function renderFish(){
   KN.rotation.y=k.dir>0?-.15:Math.PI+.15;KB.position.y=swim?0:.5;
   KB.rotation.z=(swim?-Math.PI/2*.92-Math.max(-.6,Math.min(.6,k.vy/500))*-1:0)+(k.stun>0?Math.sin(clock*20)*.2:0);
   const kk=Math.sin(k.kick)*(swim?.18:.06);kFeet[0].position.y=-.8+kk;kFeet[1].position.y=-.8-kk;
-  const ar=swim?Math.sin(k.kick*.7)*.25:Math.sin(clock*4)*.05,up=k.carry.length&&!swim;kArms.forEach((a,i)=>a.position.set((i?1:-1)*(up?.45:.52),up?.75:(i?-ar:ar),0));
+  const ar=swim?Math.sin(k.kick*.7)*.25:Math.sin(clock*4)*.05,up=k.carry.length&&!swim;kArms.forEach((a,i)=>aimArm(a,(i?1:-1)*(up?.45:.52),up?.75:(i?-ar:ar),0));
   kGog.visible=kStrap.visible=swim;
   // König
   const kc=king.face==='yuck'?'#8fcf4a':king.face==='mad'?'#d0281a':'#e8452c';kingMat.color.set(kc);
@@ -376,7 +378,7 @@ function drawParts(){for(const p of parts){const q=p.sq?p:p.w?P3(V3(p.x,p.y,p.z)
 /* Requisiten am Knecht und König */
 const mop=new THREE.Group();KB.add(mop);mop.position.set(0,0,.3);
 {const st=mk(new THREE.CylinderGeometry(.05,.05,1.7,8),'#8a5a2b');st.rotation.x=.55;at(st,0,-.25,.45,mop);const hd=mk(SPH,'#f0ead0',1.12);hd.scale.set(.42,.15,.32);at(hd,0,-.98,.95,mop)}
-const kCrown=new THREE.Group();at(kCrown,0,.95,0,KB);at(mk(new THREE.CylinderGeometry(.25,.25,.18,14,1,true),mat('#f3b81b',{side:THREE.DoubleSide})),0,0,0,kCrown);for(let i=0;i<5;i++){const a=i/5*Math.PI*2;at(mk(new THREE.ConeGeometry(.06,.18,6),'#f3b81b',1.15),Math.sin(a)*.25,.16,Math.cos(a)*.25,kCrown)}
+const kCrown=new THREE.Group();at(kCrown,0,1.15,0,KB);at(mk(new THREE.CylinderGeometry(.25,.25,.18,14,1,true),mat('#f3b81b',{side:THREE.DoubleSide})),0,0,0,kCrown);for(let i=0;i<5;i++){const a=i/5*Math.PI*2;at(mk(new THREE.ConeGeometry(.06,.18,6),'#f3b81b',1.15),Math.sin(a)*.25,.16,Math.cos(a)*.25,kCrown)}
 const mug=new THREE.Group();at(mug,1.15,.3,.45,KG);at(mk(new THREE.CylinderGeometry(.22,.19,.42,16),'#ffffff'),0,0,0,mug);{const c=new THREE.Mesh(new THREE.CircleGeometry(.2,16),new THREE.MeshBasicMaterial({color:0x5a2e14}));c.rotation.x=-Math.PI/2;at(c,0,.2,0,mug)}
 function resetKing(){KG.rotation.set(0,0,0);KG.scale.setScalar(KS);mouth.visible=false;kingMat.color.set(king.face==='yuck'?'#8fcf4a':king.face==='mad'?'#d0281a':'#e8452c')}
 function checkTex(a,b,n,line='#0002'){const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d'),s=256/n;for(let i=0;i<n;i++)for(let j=0;j<n;j++){g.fillStyle=(i+j)%2?a:b;g.fillRect(i*s,j*s,s,s)}g.strokeStyle=line;g.lineWidth=4;for(let i=0;i<=n;i++){g.beginPath();g.moveTo(i*s,0);g.lineTo(i*s,256);g.moveTo(0,i*s);g.lineTo(256,i*s);g.stroke()}const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;return t}
@@ -420,7 +422,7 @@ function updateKakao(dt){
 }
 function renderKakao(){
   KN.visible=G.state!=='menu';KN.position.set(k.x,0,k.z);KN.rotation.y=k.face;KB.position.y=1;KB.rotation.set(0,0,Math.sin(k.kick)*.06);
-  const kk=Math.sin(k.kick)*.07;kFeet[0].position.y=-.8+kk;kFeet[1].position.y=-.8-kk;kArms.forEach((a,i)=>a.position.set((i?1:-1)*.32,.05,.35));
+  const kk=Math.sin(k.kick)*.07;kFeet[0].position.y=-.8+kk;kFeet[1].position.y=-.8-kk;kArms.forEach((a,i)=>aimArm(a,(i?1:-1)*.32,.05,.35));
   mop.rotation.y=k.cleaning?Math.sin(clock*22)*.4:0;
   KG.position.set(kk2.x,1.25+Math.abs(Math.sin(kk2.walk))*.12+(king.dance>0?Math.abs(Math.sin(clock*12))*.4:0),kk2.z);KG.rotation.set(0,kk2.rot,Math.sin(kk2.walk)*.08);
   pudP.start();for(const p of puds){const o=pudP.get(),t=Math.min(1,p.age/G.cfg.rT),warn=!p.ranzig&&t>.6?1+Math.sin(clock*10)*.06:1;
@@ -475,7 +477,7 @@ function updateKlo(dt){const play=G.state==='play';
   tick(dt)}
 function renderKlo(){
   KN.visible=G.state!=='menu';KN.position.set(k.x,0,k.z);KN.rotation.y=Math.PI/2;KB.position.y=1-kl.anim*.12;KB.rotation.set(0,0,0);kFeet[0].position.y=kFeet[1].position.y=-.8;
-  kArms.forEach((a,i)=>a.position.set((i?1:-1)*.25,.7-kl.anim*.3,.35));
+  kArms.forEach((a,i)=>aimArm(a,(i?1:-1)*.25,.7-kl.anim*.3,.35));
   const dip=Math.sin(kl.anim*Math.PI);plunger.position.set(.1,1.75-dip*.6,0);
   toilet.scale.set(1+dip*.04,1-dip*.06,1+dip*.04);toilet.rotation.z=kl.flush>0?Math.sin(clock*30)*.03:0;
   bowlWater.position.y=.8+G.water*.07-(kl.flush>0?(2.2-kl.flush)*.1:0);bowlWater.rotation.z=kl.flush>0?clock*12:0;if(kl.flush>0)bowlWater.material.color.set('#bfe6ff');
