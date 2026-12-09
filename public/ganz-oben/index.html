@@ -151,7 +151,7 @@ function update(dt){
   k.kick+=dt*(4+Math.hypot(k.vx,k.vy)/30);
   const atSurf=k.y<SURF+14,wasUnder=k.under;k.under=k.y>SURF+30;
   if(k.under&&!wasUnder&&k.vy>60){sfx.splash();splash(k.x,SURF,14)}
-  if(atSurf&&wasUnder){sfx.splash();splash(k.x,SURF,18);if(k.rescue){k.rescue=false;say('knecht','Puh! Luft!',1.2)}}
+  if(k.under)k.deep=true;if(atSurf&&k.deep){k.deep=false;sfx.splash();splash(k.x,SURF,18)}if(atSurf&&k.rescue){k.rescue=false;k.stun=.5;k.air=1;say('knecht','Puh! Luft!',1.2)}
   if(atSurf){k.air=Math.min(1,k.air+dt*1.2)}
   else if(play){k.air-=dt/G.cfg.air;
     if(k.air<.3){k.warnT-=dt;if(k.warnT<=0){k.warnT=1;sfx.warn();if(!says.some(s=>s.who==='knecht'))say('knecht','Luft! Ich brauche Luft!',1)}}
