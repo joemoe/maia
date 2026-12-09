@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Ich bin ganz oben, ihr Pupsnasen</title>
 <link rel="icon" href="/favicon.ico" sizes="any">
-<meta name="claude:search" content="Ein lustiges Kinderspiel im Browser: Ein Knecht will oberster Diener des Königs werden und taucht im Burggraben nach Fischen und wirft sie dem hungrigen König zu. Man steuert mit Maus, Finger oder Pfeiltasten, achtet auf die Luft und weicht Krebsen und Hechten aus. Bunte 3D-Cartoon-Szene mit Burg, Wasser und Seetang, ähnlich einem einfachen Tauch- und Sammelspiel.">
+<meta name="claude:search" content="Ein lustiges Kinderspiel im Browser: Ein Knecht will oberster Diener des Königs werden und erledigt drei Aufgaben: im Burggraben nach Fischen tauchen, verschütteten Kakao wegputzen, bevor er ranzig wird, und ein verstopftes Klo frei pümpeln. Nach jeder Aufgabe steigt er im Rang auf. Man steuert mit Maus, Finger oder Pfeiltasten, achtet auf die Luft und weicht Krebsen und Hechten aus. Bunte 3D-Cartoon-Szene mit Burg, Wasser und Seetang, ähnlich einem einfachen Tauch- und Sammelspiel.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap" rel="stylesheet">
 <style>
@@ -23,7 +23,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.4 "Baloo 2",syst
 canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block;cursor:crosshair}
 .ov{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:#0b2a4a99;padding:16px;overflow:auto}
 .ov[hidden]{display:none}
-.card{background:#fff8e6;color:#3a2410;border:5px solid #c8902e;border-radius:22px;padding:clamp(14px,3vw,30px);max-width:560px;text-align:center;box-shadow:0 8px 0 #8a5a1a}
+.card{background:#fff8e6;color:#3a2410;border:5px solid #c8902e;border-radius:22px;padding:clamp(14px,3vw,30px);max-width:640px;text-align:center;box-shadow:0 8px 0 #8a5a1a}
 .card h1{font-size:clamp(30px,5vw,50px);line-height:1.05;margin:0 0 8px;color:#c0262d;font-weight:800}
 .card p{margin:6px 0;font-size:clamp(15px,2vw,19px)}
 .stars{font-size:clamp(36px,6vw,58px);color:#f3b81b;letter-spacing:6px;line-height:1;margin:6px 0;-webkit-text-stroke:2px #a06a00}
@@ -33,6 +33,7 @@ button.big:active{transform:translateY(4px);box-shadow:0 2px 0 #1b6e31}
 button:focus-visible{outline:4px solid #f3b81b;outline-offset:3px}
 #mute{position:absolute;right:10px;bottom:10px;font:700 15px "Baloo 2",sans-serif;background:#fff8e6cc;border:3px solid #c8902e;border-radius:12px;padding:4px 12px;min-height:44px;cursor:pointer;color:#3a2410}
 .cols{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:10px 0 2px}.cols button{width:46px;height:46px;border-radius:50% 50% 45% 45%;border:4px solid #2a1f1a;cursor:pointer;box-shadow:0 3px 0 #2a1f1a}.cols button[aria-pressed=true]{outline:4px solid #f3b81b;outline-offset:3px;transform:scale(1.12)}
+.ov{align-items:flex-start}.card{margin:auto}.rank{font-size:19px;margin:2px 0!important}.tasks{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:12px 0}.task{font:16px/1.3 'Baloo 2',sans-serif;text-align:left;background:#fff;border:4px solid #c8902e;border-radius:16px;padding:10px 14px;cursor:pointer;color:#3a2410;box-shadow:0 4px 0 #c8902e;min-height:44px}.task b{display:block;font-size:18px;color:#c0262d;margin-bottom:2px}.task span{font-size:14px}.task i{float:right;font-style:normal;color:#2fa84f;font-weight:800}.task.next{border-color:#2fa84f;box-shadow:0 4px 0 #1b6e31}.task:active{transform:translateY(3px)}
 .help{font-size:15px;opacity:.85;margin-top:10px}
 @media (prefers-reduced-motion:reduce){button.big:active{transform:none}}
 </style>
@@ -41,16 +42,7 @@ button:focus-visible{outline:4px solid #f3b81b;outline-offset:3px}
 <div class="wrap" id="wrap">
   <canvas id="gl" aria-hidden="true"></canvas>
   <canvas id="c" aria-label="Spielfeld: Burggraben mit Knecht, Fischen und König"></canvas>
-  <div class="ov" id="ov"><div class="card" id="card">
-    <h1>Ich bin ganz oben, ihr Pupsnasen!</h1>
-    <p><b>Aufgabe 1: Fische für den König</b></p>
-    <p>Oh nein! Der König hatte so großen Hunger, dass er <b>alle Vorräte aufgegessen</b> hat.</p>
-    <p>Tauch im Burggraben nach Fischen und bring sie ihm. Wenn du auftauchst, wirfst du sie dem König ins Maul!</p>
-    <p><b>Welche Farbe hat dein Knecht?</b></p><div class="cols" id="cols"></div>
-    <p class="help">Steuern: Maus, Finger oder Pfeiltasten. Achte auf deine Luft!</p>
-    <button class="big" id="go">Los geht's!</button>
-    <p class="help"><a href="/" style="color:#3a2410">⟵ zurück zu maia.games</a></p>
-  </div></div>
+  <div class="ov" id="ov"><div class="card" id="card"></div></div>
   <button id="mute" aria-pressed="false">Ton: an</button>
 </div>
 <script src="three.min.js"></script>
@@ -67,7 +59,6 @@ let kcol=KCOLS[0];try{const c=localStorage.getItem('ganzoben-farbe');if(KCOLS.in
 function colRow(){return KCOLS.map(c=>'<button type="button" style="background:'+c+'" data-col="'+c+'" aria-label="Farbe" aria-pressed="'+(c===kcol)+'"></button>').join('')}
 function setCol(c){kcol=c;try{localStorage.setItem('ganzoben-farbe',c)}catch(e){}document.querySelectorAll('.cols button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.col===c));if(typeof kMat!=='undefined')kMat.color.set(c);sfx.catch()}
 card.addEventListener('click',e=>{const b=e.target.closest('[data-col]');if(b){audio();setCol(b.dataset.col)}});
-document.getElementById('cols').innerHTML=colRow();
 /* ---------- Sound ---------- */
 let ac=null,muted=false;
 function audio(){if(!ac){try{ac=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(ac&&ac.state==='suspended')ac.resume().catch(()=>{})}
@@ -86,7 +77,14 @@ const sfx={
   gold(){[660,880,1100,1320].forEach((f,i)=>tone(f,.15,'triangle',.18,null,i*.08))},
   win(){[523,659,784,1047,784,1047].forEach((f,i)=>tone(f,.22,'triangle',.2,null,i*.13))},
   lose(){[400,350,300,220].forEach((f,i)=>tone(f,.3,'sawtooth',.1,null,i*.25))},
-  throw(){tone(300,.25,'sine',.12,700)}
+  throw(){tone(300,.25,'sine',.12,700)},
+  squeak(){tone(1400+Math.random()*300,.06,'sine',.05,1900)},
+  ding(){tone(1320,.15,'triangle',.15);tone(1760,.25,'triangle',.12,null,.08)},
+  spill(){noise(.25,500,.3);tone(220,.15,'sine',.1,90)},
+  plop(){tone(160,.18,'sine',.3,60);noise(.12,400,.25)},
+  slosh(){noise(.35,900,.25);tone(400,.2,'sine',.08,200)},
+  quack(){tone(900,.12,'square',.06,1300);tone(900,.12,'square',.06,1300,.18)},
+  flush(){if(!ac||muted)return;const t=ac.currentTime,n=Math.floor(ac.sampleRate*1.8),b=ac.createBuffer(1,n,ac.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.min(1,i/2000)*(1-i/n);const s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();s.buffer=b;f.type='lowpass';f.frequency.setValueAtTime(2200,t);f.frequency.exponentialRampToValueAtTime(180,t+1.8);g.gain.value=.4;s.connect(f).connect(g).connect(ac.destination);s.start(t)}
 };
 
 /* ---------- Texte ---------- */
@@ -101,7 +99,8 @@ const T={
 };
 
 /* ---------- Zustand ---------- */
-let G={state:'menu',level:1},k={x:480,y:215,carry:[],air:1,stun:0,dir:1,vx:0,vy:0,kick:0},fish=[],boots=[],crabs=[],pikes=[],thrown=[],parts=[],texts=[],bubbles=[],says=[];
+const BACK='<p class="help"><a href="/" style="color:#3a2410">⟵ zurück zu maia.games</a></p>';
+let G={state:'menu',level:1,task:0},k={x:480,y:215,carry:[],air:1,stun:0,dir:1,vx:0,vy:0,kick:0},fish=[],boots=[],crabs=[],pikes=[],thrown=[],parts=[],texts=[],bubbles=[],says=[];
 const king={mouth:0,face:'ok',fx:0,idle:4,dance:0};
 const keys={};let ptr={x:W/2,y:SURF,on:false,type:'mouse'};
 
@@ -110,7 +109,7 @@ const NEWS={1:'Fang 5 Fische für den König!',2:'Achtung: Ein Krebs krabbelt un
 
 function newFish(side){const gold=Math.random()<G.cfg.gold;const dir=side!=null?side:(Math.random()<.5?1:-1);return{x:side!=null?(dir>0?-40:W+40):60+Math.random()*(W-120),y:SURF+60+Math.random()*(BOT-SURF-100),dir,sp:(gold?110:50+Math.random()*50)+G.level*6,ph:Math.random()*6,gold,col:pick(['#ff8a1f','#3db3ff','#ff5fa2','#7bd23a','#b27bff']),scared:0}}
 function newBoot(){return{x:80+Math.random()*(W-160),y:SURF+80+Math.random()*(BOT-SURF-120),ph:Math.random()*6,rot:Math.random()}}
-function startLevel(){
+function startFish(){
   const c=G.cfg=lvlCfg(G.level);
   Object.assign(G,{state:'play',score:0,time:c.time,end:0,hungry:5});
   k={x:W/2,y:SURF,vx:0,vy:0,dir:1,air:1,carry:[],stun:0,rescue:false,under:false,warnT:0,kick:0,handsT:0};
@@ -143,8 +142,7 @@ function kingEat(f){
 }
 
 /* ---------- Update ---------- */
-function update(dt){
-  if(G.state==='menu')return;
+function updateFish(dt){
   const play=G.state==='play';
   if(play){G.time-=dt;if(G.time<=0){G.time=0;G.state='lost';G.end=1.4;sfx.lose();king.face='mad';king.fx=3;say('king','Mein Bauch knurrt immer noch!',3)}}
   if(G.end>0){G.end-=dt;if(G.end<=0)showEnd()}
@@ -215,7 +213,7 @@ function bubbleText(x,y,txt,col){cx.font='700 22px "Baloo 2",sans-serif';const w
 function hud(){
   const g=G.cfg.goal,n=Math.min(g,G.score);cx.fillStyle='#fff8e6ee';cx.strokeStyle='#c8902e';cx.lineWidth=3;const w=Math.min(560,90+g*30),bx=W-w-12;rr(bx,10,w,46,14);cx.fill();cx.stroke();
   cx.fillStyle='#3a2410';cx.font='800 22px "Baloo 2",sans-serif';cx.textAlign='left';cx.textBaseline='middle';cx.fillText('Level '+G.level,bx+12,34);
-  for(let i=0;i<g;i++){const x=bx+105+i*30;cx.globalAlpha=i<n?1:.25;drawFish(x,33,1,'#ff8a1f',.55,0,false);cx.globalAlpha=1}
+  const gap=Math.min(30,(w-120)/Math.max(1,g-1)),fs=Math.min(.55,gap/52);for(let i=0;i<g;i++){const x=bx+105+i*gap;cx.globalAlpha=i<n?1:.25;drawFish(x,33,1,'#ff8a1f',fs,0,false);cx.globalAlpha=1}
   const tw=150,tx=W-tw-18,ty=66;cx.fillStyle='#fff8e6ee';rr(tx-6,ty-6,tw+12,26,10);cx.fill();cx.stroke();const tr=G.time/G.cfg.time;cx.fillStyle=tr<.2?'#ff4040':'#2fa84f';rr(tx,ty,tw*tr,14,6);cx.fill();
   cx.fillStyle='#3a2410';cx.font='700 16px "Baloo 2",sans-serif';cx.textAlign='right';cx.fillText(Math.ceil(G.time)+' Sek.',tx-12,ty+8);
 }
@@ -253,6 +251,7 @@ for(const [x,h] of [[-11,4.4],[-4.6,3.8]]){at(mk(new THREE.CylinderGeometry(1.1,
   const fl=mk(new THREE.BoxGeometry(.9,.5,.04),'#ffd21f',0);at(fl,.45,.4,0,pole);fl.userData.flag=1;weeds.push(null);fl.name='flag';}
 const sunM=new THREE.Mesh(SPH,new THREE.MeshBasicMaterial({color:0xfff3a0}));sunM.scale.setScalar(2.2);at(sunM,16,9,-40,scn);
 const clouds=[];for(let i=0;i<4;i++){const c=new THREE.Group();for(const [dx,dy,s] of [[0,0,1],[1.1,.35,1.2],[2.2,0,.9]]){const b=new THREE.Mesh(SPH,mat('#ffffff'));b.scale.setScalar(s);at(b,dx,dy,0,c)}at(c,-20+i*12,6+i%2*1.5,-25,scn);clouds.push(c)}
+const fishWorld=new THREE.Group();for(const o of [...scn.children])if(!o.isLight)fishWorld.add(o);scn.add(fishWorld);
 /* Knecht */
 const KN=new THREE.Group(),KB=new THREE.Group();KN.add(KB);KN.scale.setScalar(1.2);scn.add(KN);
 const kMat=mat(kcol),YEL=kMat;
@@ -276,7 +275,7 @@ const mouth=new THREE.Mesh(new THREE.CircleGeometry(.3,24),new THREE.MeshBasicMa
 const tongue=new THREE.Mesh(new THREE.CircleGeometry(.17,20),new THREE.MeshBasicMaterial({color:0xff7a8a}));at(tongue,0,-.35,.01,mouth);
 const KMOUTH=()=>new THREE.Vector3(KX,KY+.95*KS,KZ+.9*KS);
 /* Pools */
-function pool(make){const arr=[];let i=0;return{get(){let m=arr[i];if(!m){m=make();arr.push(m);scn.add(m)}m.visible=true;i++;return m},start(){i=0},end(){for(let j=i;j<arr.length;j++)arr[j].visible=false}}}
+function pool(make,par){const arr=[];let i=0;return{get(){let m=arr[i];if(!m){m=make();arr.push(m);(par||scn).add(m)}m.visible=true;i++;return m},start(){i=0},end(){for(let j=i;j<arr.length;j++)arr[j].visible=false}}}
 const fishP=pool(()=>{const g=new THREE.Group(),m=mat('#ff8a1f');const b=mk(SPH,m,1.1);b.scale.set(.55,.33,.27);g.add(b);const t=mk(new THREE.ConeGeometry(.28,.38,4),m,1.12);t.rotation.z=-Math.PI/2;t.scale.z=.35;const tp=new THREE.Group();tp.position.x=-.5;t.position.x=-.12;tp.add(t);g.add(tp);
   for(const z of [-.2,.2]){const e=new THREE.Mesh(SPH,mat('#ffffff'));e.scale.setScalar(.11);at(e,.3,.08,z,g);const p=new THREE.Mesh(SPH,new THREE.MeshBasicMaterial({color:0x111111}));p.scale.setScalar(.065);at(p,.34,.08,z*1.35,g)}g.userData={m,tp};return g});
 const bootP=pool(()=>{const g=new THREE.Group();at(mk(new THREE.BoxGeometry(.42,.6,.35),'#6b4a2b'),-.1,.15,0,g);at(mk(new THREE.BoxGeometry(.7,.28,.36),'#6b4a2b'),.06,-.14,0,g);at(mk(new THREE.BoxGeometry(.72,.07,.37),'#3d2a18',0),.06,-.3,0,g);return g});
@@ -288,7 +287,7 @@ const pikeP=pool(()=>{const g=new THREE.Group(),m=mat('#5d8a3a');const b=mk(SPH,
   for(let i=0;i<4;i++){const th=new THREE.Mesh(new THREE.ConeGeometry(.04,.1,4),new THREE.MeshBasicMaterial({color:0xffffff}));th.rotation.z=Math.PI;at(th,1.3+i*.13,-.12,.13,g)}
   for(const z of [-.25,.25]){const e=new THREE.Mesh(SPH,mat('#ffffff'));e.scale.setScalar(.11);at(e,.95,.12,z,g);const p=new THREE.Mesh(SPH,new THREE.MeshBasicMaterial({color:0xcc0000}));p.scale.setScalar(.06);at(p,1,.12,z*1.3,g)}g.userData={tp};return g});
 function placeFish(o,x,y,z,dir,col,gold,ph,s=1){o.position.set(x,y,z);o.rotation.set(0,dir>0?-.25:Math.PI+.25,0);o.scale.setScalar(s);const u=o.userData;u.m.color.set(gold?'#ffd21f':col);u.m.emissive.set(gold?'#7a5a00':'#000000');u.tp.rotation.y=Math.sin(ph*3)*.5}
-function render3d(){
+function renderFish(){
   const p=surfG.attributes.position;for(let i=0;i<p.count;i++){const x=surfBase[i*3];p.array[i*3+1]=Math.sin(x/1+clock*2)*.08+Math.cos(surfBase[i*3+2]*1.5+clock*1.7)*.05}p.needsUpdate=true;
   weeds.forEach((w,i)=>{if(!w)return;let s=w,j=0;while(s){s.rotation.z=Math.sin(clock*1.5+i+j*.8)*.18;s=s.children.find(c=>c.geometry&&c.geometry.type==='CylinderGeometry'&&c.material!==OLM);j++}});
   scn.traverse(o=>{if(o.name==='flag')o.rotation.y=Math.sin(clock*4)*.3});
@@ -320,7 +319,6 @@ function render3d(){
       if(t.f.boot){const o=bootP.get();o.position.set(x,y,z);o.rotation.set(clock*6,0,clock*8);o.scale.setScalar(.9)}else{const o=fishP.get();placeFish(o,x,y,z,1,t.f.col,t.f.gold,clock,.85);o.rotation.set(clock*8,0,clock*10)}}
   }
   fishP.end();bootP.end();crabP.end();pikeP.end();
-  R.render(scn,cam);
 }
 const _v=new THREE.Vector3();
 function P3(v){_v.copy(v).project(cam);return{x:(_v.x+1)/2*W,y:(1-_v.y)/2*H}}
@@ -330,8 +328,7 @@ const ray=new THREE.Raycaster(),plane=new THREE.Plane(new THREE.Vector3(0,0,1),0
 function toGame(lx,ly){ray.setFromCamera(new THREE.Vector2(lx/W*2-1,-(ly/H*2-1)),cam);if(!ray.ray.intersectPlane(plane,hitV))return{x:k.x,y:SURF};return{x:hitV.x*U+480,y:SURF-hitV.y*U}}
 function size3d(){const r=glc.getBoundingClientRect();if(!r.width)return;R.setPixelRatio(Math.min(2,window.devicePixelRatio||1));R.setSize(r.width,r.height,false);cam.aspect=r.width/r.height;cam.updateProjectionMatrix();cam.updateMatrixWorld()}
 const ro3=new ResizeObserver(size3d);ro3.observe(glc);size3d();
-function draw(){render3d();cx.setTransform(1,0,0,1,0,0);cx.clearRect(0,0,cv.width,cv.height);cx.setTransform(cv.width/W,0,0,cv.height/H,0,0);
-  if(G.state==='menu')return;
+function overlayFish(){
   for(const b of bubbles){const q=P(b.x,b.y);cx.strokeStyle='#ffffffbb';cx.lineWidth=1.5;cx.beginPath();cx.arc(q.x,q.y,b.r,0,7);cx.stroke()}
   for(const p of parts){const q=p.sq?p:P(p.x,p.y);cx.globalAlpha=Math.min(1,p.t*2);cx.fillStyle=p.col;if(p.sq)cx.fillRect(q.x,q.y,p.r*2,p.r);else{cx.beginPath();cx.arc(q.x,q.y,p.r,0,7);cx.fill()}}cx.globalAlpha=1;
   const ks=P(k.x,k.y);
@@ -341,29 +338,215 @@ function draw(){render3d();cx.setTransform(1,0,0,1,0,0);cx.clearRect(0,0,cv.widt
   for(const s of says){if(s.who==='king'){const q=kingScr(0,0);bubbleText(q.x+55,q.y-75,s.txt,'#c0262d')}else bubbleText(ks.x+24,ks.y-(k.under?100:140)-k.carry.length*18,s.txt,'#2f8f3a')}
   hud()}
 
-/* ---------- Ablauf ---------- */
-function showEnd(){
-  if(G.state==='won'){const r=G.time/G.cfg.time,st=r>.45?3:r>.2?2:1;
-    card.innerHTML='<h1>'+(st===3?'Mit Bravour!':'Geschafft!')+'</h1><div class="stars">'+[1,2,3].map(i=>i<=st?'★':'<span class="off">★</span>').join('')+'</div><p>Der König ist satt und glücklich. Du warst noch '+Math.ceil(G.time)+' Sekunden schnell!</p>'+(NEWS[G.level+1]?'<p><b>Nächstes Level:</b> '+NEWS[G.level+1]+'</p>':'<p>Der König hat jetzt noch MEHR Hunger…</p>')+'<div class="cols">'+colRow()+'</div><button class="big" id="go">Nächstes Level</button><p class="help"><a href="#" id="again" style="color:#3a2410">Dieses Level nochmal</a></p>';
-    G.level++;document.getElementById('again').onclick=e=>{e.preventDefault();G.level--;go()}}
-  else{card.innerHTML='<h1>Oh nein!</h1><p>Die Zeit ist um und der König hat immer noch Hunger. Er hat '+G.score+' von '+G.cfg.goal+' Fischen bekommen.</p><p class="help">Tipp: Du kannst bis zu 3 Fische auf einmal tragen!</p><div class="cols">'+colRow()+'</div><button class="big" id="go">Nochmal!</button>'}
-  G.state='menu2';ov.hidden=false;document.getElementById('go').onclick=go;document.getElementById('go').focus();
+/* ---------- Gemeinsames für alle Aufgaben ---------- */
+const RANKS=['Knecht','Diener','Kammerdiener','Oberster Diener'];
+let rank=0;try{rank=Math.max(0,Math.min(3,parseInt(localStorage.getItem('ganzoben-rang'))||0))}catch(e){}
+function saveRank(){try{localStorage.setItem('ganzoben-rang',rank)}catch(e){}}
+const TASKS=[
+ {name:'Fische für den König',intro:'Der König hat alle Vorräte aufgegessen! Tauch im Burggraben nach Fischen.',win:'Der König ist satt und glücklich.',lose:'Die Zeit ist um und der König hat immer noch Hunger.',tip:'Tipp: Du kannst bis zu 3 Fische auf einmal tragen!',news:{2:'Achtung: Ein Krebs krabbelt unten am Boden. Der zwickt!',3:'Oh oh: Ein frecher Hecht schwimmt durch den Graben!'}},
+ {name:'Kakao-Katastrophe',intro:'Der König hat Kakao über die ganze Burg verschüttet! Putz ihn weg, bevor er ranzig wird.',win:'Die Burg ist blitzblank!',lose:'Drei Pfützen sind ranzig geworden. Die ganze Burg stinkt nach Käsefüßen!',tip:'Tipp: Putz zuerst die Pfützen, die schon grün werden!',news:{2:'Der König kleckert jetzt noch schneller!',3:'Der König rennt herum und kleckert wie verrückt!'}},
+ {name:'Das verstopfte Klo',intro:'Der König hat mit einem RIESEN-Geschäft das Klo verstopft! Pümpel es wieder frei.',win:'Das Klo ist wieder frei! Der König ist erleichtert.',lose:'Das Klo ist übergelaufen! Igitt, nasse Füße!',tip:'Tipp: Tipp genau dann, wenn der Pfeil im grünen Feld ist!',news:{2:'Das Klo ist noch verstopfter!',3:'Die RIESEN-Verstopfung! Jetzt wird es knifflig.'}}
+];
+function tick(dt){
+  if(G.end>0){G.end-=dt;if(G.end<=0)showEnd()}
+  for(const s of says)s.t-=dt;says=says.filter(s=>s.t>0);
+  for(const p of parts){p.vy+=p.g*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;if(p.w)p.z+=(p.vz||0)*dt;p.t-=dt}parts=parts.filter(p=>p.t>0);
+  for(const t of texts){t.y-=40*dt;t.t-=dt}texts=texts.filter(t=>t.t>0);
+  king.mouth=Math.max(0,king.mouth-dt);king.fx=Math.max(0,king.fx-dt);king.dance=Math.max(0,king.dance-dt);if(king.fx<=0)king.face='ok';
 }
+const V3=(x,y,z)=>new THREE.Vector3(x,y,z);
+function popW(x,y,z,txt,col='#fff',size=30){popS(P3(V3(x,y,z)),txt,col,size)}
+function burstW(x,y,z,n,col,sp=3,up=3,g=-9){for(let i=0;i<n;i++)parts.push({w:1,x,y,z,vx:(Math.random()-.5)*sp,vy:up*(.4+Math.random()*.8),vz:(Math.random()-.5)*sp,g,t:.5+Math.random()*.5,r:3+Math.random()*4,col})}
+function winTask(line){G.state='won';G.end=2;king.dance=2.2;sfx.win();confetti();say('king',line,3)}
+function loseTask(line){G.state='lost';G.end=1.8;sfx.lose();king.face='yuck';king.fx=3;say('king',line,3)}
+function moveK(dt,sp,tx,tz){ // Knecht auf dem Boden (Kakao)
+  let tvx=0,tvz=0;const ax=(keys.ArrowRight||keys.d?1:0)-(keys.ArrowLeft||keys.a?1:0),az=(keys.ArrowDown||keys.s?1:0)-(keys.ArrowUp||keys.w?1:0);
+  if(G.state==='play'&&k.stun<=0){if(ax||az){const l=Math.hypot(ax,az);tvx=ax/l*sp;tvz=az/l*sp}else if(ptr.on){const dx=tx-k.x,dz=tz-k.z,d=Math.hypot(dx,dz);if(d>.15){const s=Math.min(sp,d*4);tvx=dx/d*s;tvz=dz/d*s}}}
+  const a=Math.min(1,dt*7);k.vx+=(tvx-k.vx)*a;k.vz+=(tvz-k.vz)*a;k.x=Math.max(-10,Math.min(10,k.x+k.vx*dt));k.z=Math.max(-4.6,Math.min(5.6,k.z+k.vz*dt));
+  const s=Math.hypot(k.vx,k.vz);if(s>.3)k.face=Math.atan2(k.vx,k.vz);k.kick+=dt*(3+s*2.2);
+}
+function kHead(){return P3(V3(KN.position.x,KN.position.y+2.4,KN.position.z))}
+function kingHead(){return P3(V3(KG.position.x,KG.position.y+2.6*KS*.8,KG.position.z))}
+function rankBadge(){const t='Rang: '+RANKS[rank];cx.font='800 17px "Baloo 2",sans-serif';const w=cx.measureText(t).width+24;cx.fillStyle='#fff8e6dd';cx.strokeStyle='#c8902e';cx.lineWidth=3;rr(12,H-48,w,36,12);cx.fill();cx.stroke();cx.fillStyle='#3a2410';cx.textAlign='left';cx.textBaseline='middle';cx.fillText(t,24,H-29)}
+function panel(label,w){const bx=W-w-12;cx.fillStyle='#fff8e6ee';cx.strokeStyle='#c8902e';cx.lineWidth=3;rr(bx,10,w,46,14);cx.fill();cx.stroke();cx.fillStyle='#3a2410';cx.font='800 22px "Baloo 2",sans-serif';cx.textAlign='left';cx.textBaseline='middle';cx.fillText(label,bx+12,34);return bx}
+function says2(){for(const s of says){if(s.who==='king'){const q=kingHead();bubbleText(G.task===2?q.x-330:q.x+30,G.task===2?q.y+10:q.y-30,s.txt,'#c0262d')}else{const q=kHead();bubbleText(q.x+20,q.y-40,s.txt,'#2f8f3a')}}}
+function drawTexts(){for(const t of texts){cx.globalAlpha=Math.min(1,t.t*1.5);cx.font='800 '+t.size+'px "Baloo 2",sans-serif';cx.textAlign='center';cx.lineJoin='round';cx.lineWidth=6;cx.strokeStyle='#3a2410';cx.strokeText(t.txt,t.x,t.y);cx.fillStyle=t.col;cx.fillText(t.txt,t.x,t.y)}cx.globalAlpha=1}
+function drawParts(){for(const p of parts){const q=p.sq?p:p.w?P3(V3(p.x,p.y,p.z)):P(p.x,p.y);cx.globalAlpha=Math.min(1,p.t*2);cx.fillStyle=p.col;if(p.sq)cx.fillRect(q.x,q.y,p.r*2,p.r);else{cx.beginPath();cx.arc(q.x,q.y,p.r,0,7);cx.fill()}}cx.globalAlpha=1}
+
+/* Requisiten am Knecht und König */
+const mop=new THREE.Group();KB.add(mop);mop.position.set(0,0,.3);
+{const st=mk(new THREE.CylinderGeometry(.05,.05,1.7,8),'#8a5a2b');st.rotation.x=.55;at(st,0,-.25,.45,mop);const hd=mk(SPH,'#f0ead0',1.12);hd.scale.set(.42,.15,.32);at(hd,0,-.98,.95,mop)}
+const kCrown=new THREE.Group();at(kCrown,0,.95,0,KB);at(mk(new THREE.CylinderGeometry(.25,.25,.18,14,1,true),mat('#f3b81b',{side:THREE.DoubleSide})),0,0,0,kCrown);for(let i=0;i<5;i++){const a=i/5*Math.PI*2;at(mk(new THREE.ConeGeometry(.06,.18,6),'#f3b81b',1.15),Math.sin(a)*.25,.16,Math.cos(a)*.25,kCrown)}
+const mug=new THREE.Group();at(mug,1.15,.3,.45,KG);at(mk(new THREE.CylinderGeometry(.22,.19,.42,16),'#ffffff'),0,0,0,mug);{const c=new THREE.Mesh(new THREE.CircleGeometry(.2,16),new THREE.MeshBasicMaterial({color:0x5a2e14}));c.rotation.x=-Math.PI/2;at(c,0,.2,0,mug)}
+function resetKing(){KG.rotation.set(0,0,0);KG.scale.setScalar(KS);mouth.visible=false;kingMat.color.set(king.face==='yuck'?'#8fcf4a':king.face==='mad'?'#d0281a':'#e8452c')}
+function checkTex(a,b,n,line='#0002'){const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d'),s=256/n;for(let i=0;i<n;i++)for(let j=0;j<n;j++){g.fillStyle=(i+j)%2?a:b;g.fillRect(i*s,j*s,s,s)}g.strokeStyle=line;g.lineWidth=4;for(let i=0;i<=n;i++){g.beginPath();g.moveTo(i*s,0);g.lineTo(i*s,256);g.moveTo(0,i*s);g.lineTo(256,i*s);g.stroke()}const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;return t}
+
+/* ---------- Aufgabe 2: Kakao ---------- */
+const kakaoWorld=new THREE.Group();kakaoWorld.visible=false;scn.add(kakaoWorld);
+{const ft=checkTex('#ecdcb6','#d8c290',8);ft.repeat.set(7,4);const fl=new THREE.Mesh(new THREE.PlaneGeometry(30,17),mat('#ffffff',{map:ft}));fl.rotation.x=-Math.PI/2;at(fl,0,0,0,kakaoWorld);
+ at(mk(new THREE.BoxGeometry(32,8,.8),'#b9a487',0),0,4,-7.4,kakaoWorld);
+ for(const x of [-6.5,6.5]){at(mk(new THREE.BoxGeometry(1.8,3.2,.12),'#c0262d'),x,4.4,-6.95,kakaoWorld);at(mk(new THREE.BoxGeometry(.6,.6,.14),'#f3b81b',0),x,4.6,-6.88,kakaoWorld)}
+ for(const x of [-2.6,2.6]){at(mk(new THREE.BoxGeometry(1.5,2.3,.12),'#9fd8ff'),x,4.6,-6.95,kakaoWorld)}
+ at(mk(new THREE.BoxGeometry(2.2,1,1.5),'#f3b81b'),0,.5,-6,kakaoWorld);at(mk(new THREE.BoxGeometry(2.2,3,.4),'#c0262d'),0,2,-6.7,kakaoWorld);
+ const rug=new THREE.Mesh(new THREE.PlaneGeometry(5,8),mat('#b83a3a'));rug.rotation.x=-Math.PI/2;at(rug,0,.01,-2,kakaoWorld);
+ at(mk(new THREE.BoxGeometry(3.2,.25,1.7),'#8a5a2b'),-8,1.1,-5.6,kakaoWorld);for(const [dx,dz] of [[-1.4,-.7],[1.4,-.7],[-1.4,.7],[1.4,.7]])at(mk(new THREE.CylinderGeometry(.09,.09,1.1,8),'#6a4220',0),-8+dx,.55,-5.6+dz,kakaoWorld);
+ at(mk(new THREE.CylinderGeometry(.42,.5,.8,16),'#6b3a1e'),-8.6,1.6,-5.6,kakaoWorld);at(mk(new THREE.CylinderGeometry(.2,.17,.35,12),'#ffffff'),-7.4,1.4,-5.4,kakaoWorld);}
+const pudP=pool(()=>{const g=new THREE.Group(),m=mat('#6b3a1e');for(let i=0;i<4;i++)g.add(new THREE.Mesh(new THREE.CylinderGeometry(1,1,.05,28),m));g.userData={m};return g},kakaoWorld);
+let puds=[],kk2={};
+const KAKAO=l=>({goal:3+3*l,rT:Math.max(7,18.5-2.5*l),spill:Math.max(1.6,4.2-.6*l),kspd:1+.4*l,clean:1.15});
+function newPud(x,z){const r=.75+Math.random()*.45;return{x,z,r,dirt:1,age:0,ranzig:false,offs:[[0,0,1],...[0,1,2].map(()=>{const a=Math.random()*7,d=.9+Math.random()*.5;return[Math.cos(a)*d,Math.sin(a)*d,.25+Math.random()*.2]})]}}
+function startKakao(){const c=G.cfg=KAKAO(G.level);Object.assign(G,{state:'play',score:0,stink:0,end:0,time:1});
+  k={x:0,z:3.5,vx:0,vz:0,face:Math.PI,kick:0,stun:0,squeakT:0,carry:[],air:1,under:false,y:0};
+  puds=[newPud(-4,1),newPud(4.5,-1.5)];kk2={x:-2,z:-2,tx:3,tz:-1,spillT:2,walk:0,rot:0};parts=[];texts=[];says=[];
+  Object.assign(king,{mouth:0,face:'ok',fx:0,idle:4,dance:0});say('king','Hoppla! Alles voller Kakao! Putz das weg!',2.6)}
+function updateKakao(dt){
+  const play=G.state==='play',c=G.cfg;if(k.stun>0)k.stun-=dt;
+  moveK(dt,5.2,ptr.x,ptr.y);
+  // König watschelt und kleckert
+  const dx=kk2.tx-kk2.x,dz=kk2.tz-kk2.z,d=Math.hypot(dx,dz);
+  if(d<.4){kk2.tx=-9+Math.random()*18;kk2.tz=-4+Math.random()*8.5}else if(play){kk2.x+=dx/d*c.kspd*dt;kk2.z+=dz/d*c.kspd*dt;kk2.rot=Math.atan2(dx,dz);kk2.walk+=dt*8}
+  if(play){kk2.spillT-=dt;if(kk2.spillT<=0){kk2.spillT=c.spill*(.8+Math.random()*.4);
+    if(puds.length<9){const x=Math.max(-9.5,Math.min(9.5,kk2.x-Math.sin(kk2.rot)*1.3)),z=Math.max(-4.5,Math.min(5,kk2.z-Math.cos(kk2.rot)*1.3));puds.push(newPud(x,z));sfx.spill();burstW(x,.3,z,14,'#6b3a1e',4,3);if(Math.random()<.6)say('king',pick(['Hoppla!','Ups!','Schlürf… ups!','Oh, schon wieder!','Hihi, Kakao!','Das war ich nicht!']),1.4)}
+    else{say('king','Schlüüürf!',1.2)}}}
+  // Putzen
+  let cleaning=false;
+  for(const p of puds){p.age+=play?dt:0;
+    if(!p.ranzig&&p.age>=c.rT&&play){p.ranzig=true;G.stink++;sfx.yuck();king.face='yuck';king.fx=1.5;say('king',G.stink>=3?'PFUI! Die ganze Burg stinkt!':pick(['PFUI! Das stinkt!','Igitt, ranzig!','Das riecht nach Käsefüßen!']),1.8);popW(p.x,1,p.z,'STINK!','#b6f07a',38);if(G.stink>=3)loseTask('PFUI! Die ganze Burg stinkt!')}
+    if(play&&k.stun<=0&&Math.hypot(k.x-p.x,k.z-p.z)<p.r*Math.max(.55,p.dirt)+.5){cleaning=true;p.dirt-=dt*c.clean/(p.r*(p.ranzig?1.7:1));if(Math.random()<dt*14)burstW(p.x+(Math.random()-.5)*p.r,.2,p.z+(Math.random()-.5)*p.r,1,'#ffffff',1,1.5,-1);
+      if(p.dirt<=0){p.gone=1;G.score++;sfx.ding();popW(p.x,.6,p.z,pick(['Blitzblank!','Sauber!','Glänzt!']),'#fff',30);burstW(p.x,.3,p.z,12,'#ffe14d',4,4);if(G.score>=c.goal)winTask('Blitzblank! Bravo, Knecht!')}}}
+  puds=puds.filter(p=>!p.gone);k.cleaning=cleaning;
+  if(cleaning){k.squeakT-=dt;if(k.squeakT<=0){k.squeakT=.22;sfx.squeak()}}
+  tick(dt);
+}
+function renderKakao(){
+  KN.visible=G.state!=='menu';KN.position.set(k.x,0,k.z);KN.rotation.y=k.face;KB.position.y=1;KB.rotation.set(0,0,Math.sin(k.kick)*.06);
+  const kk=Math.sin(k.kick)*.07;kFeet[0].position.y=-.8+kk;kFeet[1].position.y=-.8-kk;kArms.forEach((a,i)=>a.position.set((i?1:-1)*.32,.05,.35));
+  mop.rotation.y=k.cleaning?Math.sin(clock*22)*.4:0;
+  KG.position.set(kk2.x,1.25+Math.abs(Math.sin(kk2.walk))*.12+(king.dance>0?Math.abs(Math.sin(clock*12))*.4:0),kk2.z);KG.rotation.set(0,kk2.rot,Math.sin(kk2.walk)*.08);
+  pudP.start();for(const p of puds){const o=pudP.get(),t=Math.min(1,p.age/G.cfg.rT),warn=!p.ranzig&&t>.6?1+Math.sin(clock*10)*.06:1;
+    o.userData.m.color.set(p.ranzig?'#86b82c':'#6b3a1e').lerp(new THREE.Color(p.ranzig?'#86b82c':'#8f9a2c'),p.ranzig?0:t*t);
+    o.children.forEach((ch,i)=>{const [ox,oz,s]=p.offs[i],sc=p.r*s*Math.max(.05,p.dirt)*warn;ch.position.set(p.x+ox*p.r,.03+i*.002,p.z+oz*p.r);ch.scale.set(sc,1,sc*.85)})}
+  pudP.end();
+}
+function overlayKakao(){
+  for(const p of puds)if(p.ranzig){for(let i=0;i<3;i++){const q=P3(V3(p.x+(i-1)*.4,.6+((clock*.8+i*.33)%1)*1.6,p.z));cx.strokeStyle='#7bbf2a';cx.lineWidth=3;cx.globalAlpha=.8;cx.beginPath();cx.moveTo(q.x,q.y);cx.quadraticCurveTo(q.x+8,q.y-8,q.x,q.y-16);cx.quadraticCurveTo(q.x-8,q.y-24,q.x,q.y-32);cx.stroke();cx.globalAlpha=1}
+    for(let i=0;i<2;i++){const a=clock*5+i*3,q=P3(V3(p.x+Math.cos(a)*.7,1+Math.sin(a*1.7)*.3,p.z+Math.sin(a)*.5));cx.fillStyle='#222';cx.beginPath();cx.arc(q.x,q.y,3,0,7);cx.fill()}}
+  drawParts();drawTexts();says2();
+  const g=G.cfg.goal,n=Math.min(g,G.score),bx=panel('Level '+G.level,Math.min(560,110+g*26));
+  for(let i=0;i<g;i++){const x=bx+112+i*26;cx.fillStyle=i<n?'#ffe14d':'#6b3a1e55';cx.beginPath();cx.arc(x,33,9,0,7);cx.fill();if(i<n){cx.fillStyle='#fff';star(x,33,6)}}
+  const sx=W-12-150;cx.fillStyle='#fff8e6ee';rr(sx,62,150,34,12);cx.fill();cx.stroke();cx.fillStyle='#3a2410';cx.font='700 16px "Baloo 2",sans-serif';cx.textAlign='left';cx.fillText('Gestank',sx+10,80);
+  for(let i=0;i<3;i++){const x=sx+88+i*20;cx.fillStyle=i<G.stink?'#86b82c':'#00000022';cx.beginPath();cx.arc(x,79,8,0,7);cx.arc(x+5,74,6,0,7);cx.fill()}
+}
+
+/* ---------- Aufgabe 3: Klo ---------- */
+const kloWorld=new THREE.Group();kloWorld.visible=false;scn.add(kloWorld);
+const bowlWater=new THREE.Mesh(new THREE.CircleGeometry(.74,28),new THREE.MeshBasicMaterial({color:0x9bb59a}));bowlWater.rotation.x=-Math.PI/2;
+const toilet=new THREE.Group(),plunger=new THREE.Group(),duck=new THREE.Group(),flood=new THREE.Mesh(new THREE.CircleGeometry(1,32),new THREE.MeshBasicMaterial({color:0x8fd0f0,transparent:true,opacity:.75}));
+{const ft=checkTex('#ffffff','#9fd3ee',8);ft.repeat.set(5,3);const fl=new THREE.Mesh(new THREE.PlaneGeometry(20,12),mat('#ffffff',{map:ft}));fl.rotation.x=-Math.PI/2;at(fl,0,0,0,kloWorld);
+ const wt=checkTex('#d8f0ff','#c4e6fb',8,'#ffffff');wt.repeat.set(5,2);at(new THREE.Mesh(new THREE.PlaneGeometry(20,8),mat('#ffffff',{map:wt})),0,4,-2.2,kloWorld);
+ at(mk(new THREE.BoxGeometry(1.4,1.1,.1),'#f3b81b'),-3.6,3.6,-2.1,kloWorld);{const kp=mk(SPH,'#e8452c',0);kp.scale.set(.3,.38,.05);at(kp,-3.6,3.55,-2.02,kloWorld)}
+ at(mk(new THREE.BoxGeometry(.9,1.6,.15),'#ff9ad5'),4.2,3.1,-2.1,kloWorld);at(mk(new THREE.CylinderGeometry(.06,.06,1.2,8),'#a3abb5',0),4.2,4,-2.05,kloWorld).rotation.z=Math.PI/2;
+ const prof=[[.42,0],[.48,.35],[.62,.7],[.86,.95],[.9,1.02]].map(([x,y])=>new THREE.Vector2(x,y));at(mk(new THREE.LatheGeometry(prof,28),mat('#ffffff',{side:THREE.DoubleSide}),1.05),0,0,0,toilet);
+ const seat=mk(new THREE.TorusGeometry(.82,.11,10,30),'#ffffff',1.1);seat.rotation.x=Math.PI/2;at(seat,0,1.07,0,toilet);
+ at(mk(new THREE.BoxGeometry(1.5,1.3,.55),'#ffffff'),0,1.65,-.95,toilet);at(mk(new THREE.BoxGeometry(1.6,.12,.65),'#ffffff'),0,2.36,-.95,toilet);at(mk(new THREE.CylinderGeometry(.13,.13,.08,12),'#a3abb5'),0,2.44,-.95,toilet);
+ at(bowlWater,0,.8,0,toilet);at(toilet,0,0,0,kloWorld);
+ const stk=mk(new THREE.CylinderGeometry(.06,.06,1.8,8),'#8a5a2b');at(stk,0,1.05,0,plunger);const cup=mk(new THREE.SphereGeometry(.38,18,10,0,Math.PI*2,0,Math.PI/2),mat('#d8262f',{side:THREE.DoubleSide}),1.08);at(cup,0,0,0,plunger);plunger.rotation.z=.4;at(plunger,0,1.6,0,kloWorld);
+ const db=mk(SPH,'#ffd21f');db.scale.set(.36,.27,.3);duck.add(db);const dh=mk(SPH,'#ffd21f');dh.scale.setScalar(.2);at(dh,.24,.3,0,duck);const bk=mk(new THREE.ConeGeometry(.08,.2,8),'#ff8a1f',1.1);bk.rotation.z=-Math.PI/2;at(bk,.46,.28,0,duck);duck.visible=false;kloWorld.add(duck);
+ flood.rotation.x=-Math.PI/2;at(flood,0,.02,0,kloWorld);flood.visible=false;}
+const KLO=l=>({goal:3+2*l,w:Math.max(.09,.38-.075*l),speed:.45+.25*l});
+let kl={};
+function startKlo(){const c=G.cfg=KLO(G.level);Object.assign(G,{state:'play',score:0,end:0,time:1,water:0,misses:0});
+  k={x:-1.6,z:.9,vx:0,vz:0,face:Math.PI/2,kick:0,stun:0,carry:[],air:1,under:false,y:0};
+  kl={ph:Math.random(),cool:0,anim:0,waterT:0,talkT:3,flush:0,dv:null,hint:3.5};parts=[];texts=[];says=[];duck.visible=false;flood.visible=false;bowlWater.material.color.set('#9bb59a');
+  Object.assign(king,{mouth:0,face:'ok',fx:0,idle:4,dance:0});say('king','Knecht! Das Klo ist verstopft! PÜMPELN!',2.6)}
+function meterPos(){const t=kl.ph%2;return t<1?t:2-t}
+function pump(){if(G.state!=='play'||kl.cool>0)return;kl.cool=.35;kl.anim=1;kl.hint=0;const p=meterPos(),c=G.cfg,off=Math.abs(p-.5);
+  if(off<=c.w/2){G.score++;sfx.plop();const perfect=off<c.w/6;popW(0,1.9,0,perfect?'SUPER!':'BLOPP!',perfect?'#ffe14d':'#fff',perfect?40:34);burstW(0,1,0,10,'#cfefff',3,4);
+    if(G.score>=c.goal){kl.flush=2.2;sfx.flush();duck.visible=true;kl.dv={x:0,y:.9,z:0,vx:1.6,vy:7,vz:1.4,rot:0};setTimeout(()=>{if(G.state==='won')sfx.quack()},700);winTask('Juhuu! Mein Klo ist frei!');G.end=2.6}}
+  else{G.water++;G.misses++;sfx.slosh();popW(0,1.9,0,'PLATSCH!','#8fd0f0',34);burstW(0,1.1,0,16,'#8fd0f0',4,5);kl.waterT=0;
+    if(G.water>=3){flood.visible=true;burstW(0,1.1,0,40,'#8fd0f0',8,6);loseTask('IGITT! Meine Füße sind nass!')}else say('king',pick(['Oh nein, es steigt!','Vorsicht!','Nicht daneben!']),1.2)}}
+function updateKlo(dt){const play=G.state==='play';
+  if(play)kl.ph+=dt*G.cfg.speed;kl.cool-=dt;kl.anim=Math.max(0,kl.anim-dt*3);kl.hint-=dt;
+  if(play&&G.water>0){kl.waterT+=dt;if(kl.waterT>4){kl.waterT=0;G.water--}}
+  if(play){kl.talkT-=dt;if(kl.talkT<=0){kl.talkT=3+Math.random()*2;say('king',pick(['Schneller, Knecht!','Ich muss DRINGEND!','Oh oh oh!','Hopp hopp!','Ich halte es nicht mehr aus!']),1.6)}}
+  if(kl.flush>0)kl.flush-=dt;
+  if(kl.dv){const d=kl.dv;d.vy-=14*dt;d.x+=d.vx*dt;d.y+=d.vy*dt;d.z+=d.vz*dt;d.rot+=dt*8;if(d.y<.27){d.y=.27;d.vy=Math.abs(d.vy)>1.5?-d.vy*.4:0;d.vx*=.6;d.vz*=.6;d.rot*=.5}}
+  if(G.state==='lost')flood.scale.setScalar(Math.min(4,flood.scale.x+dt*4));else flood.scale.setScalar(.5);
+  tick(dt)}
+function renderKlo(){
+  KN.visible=G.state!=='menu';KN.position.set(k.x,0,k.z);KN.rotation.y=Math.PI/2;KB.position.y=1-kl.anim*.12;KB.rotation.set(0,0,0);kFeet[0].position.y=kFeet[1].position.y=-.8;
+  kArms.forEach((a,i)=>a.position.set((i?1:-1)*.25,.7-kl.anim*.3,.35));
+  const dip=Math.sin(kl.anim*Math.PI);plunger.position.set(.1,1.75-dip*.6,0);
+  toilet.scale.set(1+dip*.04,1-dip*.06,1+dip*.04);toilet.rotation.z=kl.flush>0?Math.sin(clock*30)*.03:0;
+  bowlWater.position.y=.8+G.water*.07-(kl.flush>0?(2.2-kl.flush)*.1:0);bowlWater.rotation.z=kl.flush>0?clock*12:0;if(kl.flush>0)bowlWater.material.color.set('#bfe6ff');
+  const hop=king.dance>0?Math.abs(Math.sin(clock*12))*.45:Math.abs(Math.sin(clock*9))*.15;KG.scale.setScalar(1.05);KG.position.set(3.2,1.05+hop,-.6);KG.rotation.set(0,-.4,Math.sin(clock*9)*.07);
+  if(kl.dv){duck.position.set(kl.dv.x,kl.dv.y,kl.dv.z);duck.rotation.set(0,-.6,kl.dv.rot)}
+}
+function overlayKlo(){
+  drawParts();drawTexts();says2();
+  const g=G.cfg.goal,bx=panel('Level '+G.level,300);cx.font='700 16px "Baloo 2",sans-serif';cx.fillText('Verstopfung',bx+92,34);
+  const fr=1-Math.min(1,G.score/g);cx.fillStyle='#00000018';rr(bx+190,24,96,20,8);cx.fill();cx.fillStyle='#8a5a2b';rr(bx+190,24,Math.max(0,96*fr),20,8);cx.fill();
+  const sx=W-12-150;cx.fillStyle='#fff8e6ee';cx.strokeStyle='#c8902e';cx.lineWidth=3;rr(sx,62,150,34,12);cx.fill();cx.stroke();cx.fillStyle='#3a2410';cx.textAlign='left';cx.fillText('Wasser',sx+10,80);
+  for(let i=0;i<3;i++){const x=sx+82+i*22;cx.fillStyle=i<G.water?'#3db3ff':'#00000022';cx.beginPath();cx.moveTo(x,68);cx.quadraticCurveTo(x+9,80,x,88);cx.quadraticCurveTo(x-9,80,x,68);cx.fill()}
+  if(G.state!=='play'&&G.state!=='lost')return;
+  const mw=440,mx=(W-mw)/2,my=500,c=G.cfg;cx.fillStyle='#fff8e6ee';rr(mx-10,my-10,mw+20,54,16);cx.fill();cx.stroke();
+  cx.fillStyle='#ff8a7a';rr(mx,my,mw,34,10);cx.fill();cx.fillStyle='#ffd166';rr(mx+mw*(.5-c.w),my,mw*c.w*2,34,0);cx.fill();cx.fillStyle='#4cc04a';rr(mx+mw*(.5-c.w/2),my,mw*c.w,34,6);cx.fill();
+  const px=mx+mw*meterPos();cx.fillStyle='#2a1f1a';cx.beginPath();cx.moveTo(px,my+30);cx.lineTo(px-12,my-14);cx.lineTo(px+12,my-14);cx.closePath();cx.fill();cx.fillRect(px-2,my,4,34);
+  if(kl.hint>0){cx.font='800 22px "Baloo 2",sans-serif';cx.textAlign='center';cx.lineWidth=6;cx.strokeStyle='#3a2410';cx.lineJoin='round';const t='Tippen, wenn der Pfeil im Grünen ist!';cx.strokeText(t,W/2,my-30);cx.fillStyle='#fff';cx.fillText(t,W/2,my-30)}
+}
+
+/* ---------- Umschalten ---------- */
+const CAMS=[[V3(0,2.2,22),V3(0,-2.3,0)],[V3(0,16.5,15.5),V3(0,0,.3)],[V3(0,5,11.5),V3(.3,1.4,0)]];
+const BGS=[scn.background,new THREE.Color('#3a2a20'),new THREE.Color('#bfe6ff')];
+function setMode(t){fishWorld.visible=t===0;kakaoWorld.visible=t===1;kloWorld.visible=t===2;mop.visible=t===1;mug.visible=t===1;kGog.visible=kStrap.visible=false;
+  cam.position.copy(CAMS[t][0]);cam.lookAt(CAMS[t][1]);cam.updateMatrixWorld();scn.background=BGS[t];resetKing();
+  if(t===0){KG.position.set(KX,KY,KZ)}}
+function hideFishPools(){for(const p of [fishP,bootP,crabP,pikeP]){p.start();p.end()}}
+
+/* ---------- Ablauf ---------- */
+function update(dt){if(G.state==='menu')return;[updateFish,updateKakao,updateKlo][G.task](dt)}
+function draw(){if(G.task===0){renderFish()}else{hideFishPools();if(G.task===1)renderKakao();else renderKlo()}
+  if(G.task!==1){pudP.start();pudP.end()}kCrown.visible=rank>=3;R.render(scn,cam);
+  cx.setTransform(1,0,0,1,0,0);cx.clearRect(0,0,cv.width,cv.height);cx.setTransform(cv.width/W,0,0,cv.height/H,0,0);
+  if(G.state==='menu')return;[overlayFish,overlayKakao,overlayKlo][G.task]();rankBadge()}
+function starsFor(){if(G.task===0){const r=G.time/G.cfg.time;return r>.45?3:r>.2?2:1}if(G.task===1)return Math.max(1,3-G.stink);return G.misses<=1?3:G.misses<=3?2:1}
+function startLevel(){setMode(G.task);[startFish,startKakao,startKlo][G.task]();ov.hidden=true}
 function go(){audio();sfx.splash();startLevel()}
-document.getElementById('go').onclick=go;
+function startTask(t){G.task=t;G.level=1;go()}
+const starsHTML=n=>'<div class="stars">'+[1,2,3].map(i=>i<=n?'★':'<span class="off">★</span>').join('')+'</div>';
+const menuLink='<p class="help"><a href="#" data-menu="1" style="color:#3a2410">Zur Aufgaben-Liste</a></p>';
+function menuHTML(){const nxt=Math.min(rank,2);return '<h1>Ich bin ganz oben, ihr Pupsnasen!</h1><p>Du bist ein kleiner Knecht und willst der <b>oberste Diener des Königs</b> werden. Erledige seine Aufgaben mit Bravour!</p><p class="rank">Dein Rang: <b>'+RANKS[rank]+'</b></p><p><b>Welche Farbe hat dein Knecht?</b></p><div class="cols">'+colRow()+'</div><div class="tasks">'+TASKS.map((t,i)=>'<button type="button" class="task'+(i===nxt?' next':'')+'" data-task="'+i+'"'+(i===nxt?' id="go"':'')+'>'+(rank>i?'<i>geschafft ★</i>':'')+'<b>Aufgabe '+(i+1)+': '+t.name+'</b><span>'+t.intro+'</span></button>').join('')+'</div><p class="help">Steuern: Maus, Finger oder Pfeiltasten.</p>'+BACK}
+function showMenu(){G.state='menu';card.innerHTML=menuHTML();ov.hidden=false;const g=document.getElementById('go');if(g)g.focus()}
+function showEnd(){
+  const TK=TASKS[G.task],st=starsFor();let next;
+  if(G.state==='won'){
+    if(G.level===3){const last=G.task===2,promoted=G.task+1>rank;rank=Math.max(rank,G.task+1);saveRank();
+      if(last){card.innerHTML='<h1>Ich bin ganz oben, ihr Pupsnasen!</h1>'+starsHTML(3)+'<p>Du hast alle Aufgaben mit Bravour erledigt. Du bist jetzt <b>OBERSTER DIENER</b> des Königs! Der König schenkt dir eine kleine goldene Krone.</p><div class="cols">'+colRow()+'</div><button class="big" id="go">Nochmal von vorne</button><p class="help"><a href="#" id="more" style="color:#3a2410">Weiter pümpeln (Level 4)</a></p>'+menuLink;next=()=>startTask(0);confetti()}
+      else{card.innerHTML='<h1>Befördert!</h1>'+starsHTML(st)+'<p>Du hast „'+TK.name+'“ geschafft. Du bist jetzt <b>'+RANKS[G.task+1].toUpperCase()+'</b>!</p><p><b>Nächste Aufgabe:</b> '+TASKS[G.task+1].intro+'</p><div class="cols">'+colRow()+'</div><button class="big" id="go">Weiter!</button><p class="help"><a href="#" id="more" style="color:#3a2410">Hier noch weiterspielen (Level 4)</a></p>'+menuLink;next=()=>startTask(G.task+1)}
+      if(promoted)sfx.gold()}
+    else{card.innerHTML='<h1>'+(st===3?'Mit Bravour!':'Geschafft!')+'</h1>'+starsHTML(st)+'<p>'+TK.win+'</p><p><b>Nächstes Level:</b> '+(TK.news[G.level+1]||'Noch schwerer! Schaffst du das?')+'</p><div class="cols">'+colRow()+'</div><button class="big" id="go">Nächstes Level</button><p class="help"><a href="#" id="again" style="color:#3a2410">Dieses Level nochmal</a></p>'+menuLink;next=()=>{G.level++;go()}}}
+  else{card.innerHTML='<h1>Oh nein!</h1><p>'+TK.lose+'</p><p class="help">'+TK.tip+'</p><div class="cols">'+colRow()+'</div><button class="big" id="go">Nochmal!</button>'+menuLink;next=go}
+  G.state='menu2';ov.hidden=false;document.getElementById('go').onclick=next;document.getElementById('go').focus();
+  const ag=document.getElementById('again');if(ag)ag.onclick=e=>{e.preventDefault();go()};
+  const mo=document.getElementById('more');if(mo)mo.onclick=e=>{e.preventDefault();G.level++;go()};
+}
+card.addEventListener('click',e=>{const t=e.target.closest('[data-task]');if(t){startTask(+t.dataset.task);return}const m=e.target.closest('[data-menu]');if(m){e.preventDefault();showMenu()}});
 const mb=document.getElementById('mute');mb.onclick=()=>{muted=!muted;mb.textContent='Ton: '+(muted?'aus':'an');mb.setAttribute('aria-pressed',muted)};
-function toLocal(e){const r=cv.getBoundingClientRect();return toGame((e.clientX-r.left)/r.width*W,(e.clientY-r.top)/r.height*H)}
+const floorPl=new THREE.Plane(new THREE.Vector3(0,1,0),0);
+function toLocal(e){const r=cv.getBoundingClientRect(),lx=(e.clientX-r.left)/r.width*W,ly=(e.clientY-r.top)/r.height*H;
+  if(G.task===1){ray.setFromCamera(new THREE.Vector2(lx/W*2-1,-(ly/H*2-1)),cam);return ray.ray.intersectPlane(floorPl,hitV)?{x:hitV.x,y:hitV.z}:{x:k.x,y:k.z}}
+  if(G.task===2)return{x:lx,y:ly};return toGame(lx,ly)}
 cv.addEventListener('pointermove',e=>{const p=toLocal(e);ptr.x=p.x;ptr.y=p.y;if(e.pointerType==='mouse')ptr.on=true});
-cv.addEventListener('pointerdown',e=>{audio();const p=toLocal(e);ptr.x=p.x;ptr.y=p.y;ptr.on=true;ptr.type=e.pointerType;try{cv.setPointerCapture(e.pointerId)}catch(_){}});
+cv.addEventListener('pointerdown',e=>{audio();if(G.task===2&&G.state==='play'){pump();return}const p=toLocal(e);ptr.x=p.x;ptr.y=p.y;ptr.on=true;ptr.type=e.pointerType;try{cv.setPointerCapture(e.pointerId)}catch(_){}});
 cv.addEventListener('pointerup',e=>{if(e.pointerType!=='mouse')ptr.on=false});
 cv.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse')ptr.on=false});
-addEventListener('keydown',e=>{if(e.key.startsWith('Arrow')||'wasd'.includes(e.key)&&e.key.length===1){keys[e.key]=true;ptr.on=false;if(G.state==='play')e.preventDefault()}
+addEventListener('keydown',e=>{if(G.task===2&&G.state==='play'&&(e.key===' '||e.key==='Enter'||e.key==='ArrowDown')){e.preventDefault();if(!e.repeat)pump();return}if(e.key.startsWith('Arrow')||'wasd'.includes(e.key)&&e.key.length===1){keys[e.key]=true;ptr.on=false;if(G.state==='play')e.preventDefault()}
   if((e.key==='Enter'||e.key===' ')&&!ov.hidden&&document.activeElement.tagName!=='BUTTON'){e.preventDefault();document.getElementById('go').click()}});
 addEventListener('keyup',e=>{keys[e.key]=false});
 let last=performance.now();
 function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;clock+=dt;try{update(dt);draw()}catch(err){console.error(err)}requestAnimationFrame(loop)}
-fit();requestAnimationFrame(loop);
-window.__G=()=>({G,k,fish,says});
+fit();showMenu();requestAnimationFrame(loop);
+window.__G=()=>({G,k,fish,says,puds,kl,startTask,pump,meterPos,setRank:r=>{rank=r}});
 }
 </script>
 </body>
