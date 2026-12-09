@@ -223,12 +223,6 @@ function drawKnecht(){cx.save();cx.translate(k.x,k.y+(k.under?0:Math.sin(clock*3
   blob(-8,16+kk,7,9,body);blob(8,16-kk,7,9,body);
   // Bohnen-Körper
   cx.fillStyle=body;rr(-17,-50,34,66,17);cx.fill();ol();
-  // Kittel
-  cx.fillStyle='#8a5a2b';cx.beginPath();cx.moveTo(-16,-12);cx.lineTo(16,-12);cx.lineTo(17,8);cx.quadraticCurveTo(0,16,-17,8);cx.closePath();cx.fill();ol(3);
-  cx.strokeStyle='#e6c07a';cx.lineWidth=3;cx.beginPath();cx.moveTo(-15,-2);cx.lineTo(15,-2);cx.stroke();
-  // Mütze
-  cx.fillStyle='#2f8f3a';cx.beginPath();cx.moveTo(-15,-38);cx.quadraticCurveTo(0,-62,15,-38);cx.closePath();cx.fill();ol(3);
-  cx.beginPath();cx.moveTo(-10,-48);cx.quadraticCurveTo(-26,-56,-27,-40+Math.sin(clock*5)*3);cx.lineTo(-13,-43);cx.closePath();cx.fill();ol(3);
   // Taucherbrille (nur unter Wasser)
   if(swim){cx.strokeStyle=OL;cx.lineWidth=3;cx.beginPath();cx.moveTo(-17,-30);cx.lineTo(4,-30);cx.stroke();cx.fillStyle='#bfe8ffdd';cx.beginPath();cx.ellipse(10,-30,9,7,0,0,7);cx.fill();ol(3)}
   // Arme: Stummel
