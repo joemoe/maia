@@ -59,7 +59,7 @@ let dpr=1;
 function fit(){dpr=Math.min(2,window.devicePixelRatio||1);const r=cv.getBoundingClientRect();cv.width=Math.round(r.width*dpr);cv.height=Math.round(r.height*dpr)}
 const ro=new ResizeObserver(fit);ro.observe(cv);
 
-const KCOLS=['#ffc93c','#ff7eb6','#5ab8ff','#6fd35a','#ff9a3c','#b98cff','#f2f2f2'];
+const KCOLS=['#ffc93c','#e8262b','#ff7eb6','#5ab8ff','#6fd35a','#ff9a3c','#b98cff','#f2f2f2'];
 let kcol=KCOLS[0];try{const c=localStorage.getItem('ganzoben-farbe');if(KCOLS.includes(c))kcol=c}catch(e){}
 function colRow(){return KCOLS.map(c=>'<button type="button" style="background:'+c+'" data-col="'+c+'" aria-label="Farbe" aria-pressed="'+(c===kcol)+'"></button>').join('')}
 function setCol(c){kcol=c;try{localStorage.setItem('ganzoben-farbe',c)}catch(e){}document.querySelectorAll('.cols button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.col===c));if(typeof kMat!=='undefined')kMat.color.set(c);sfx.catch()}
