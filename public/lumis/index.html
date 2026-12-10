@@ -87,7 +87,7 @@ kbd{font:inherit;font-weight:700;background:#fff;border-radius:6px;padding:0 6px
   <div class="card">
     <h1>Lumis</h1>
     <p>Ein Spiel von Fina.</p>
-    <p>Versteckt euch vor <b>Zottel</b>, dem zotteligen Vogel. Ihr habt 5 Herzen. Wechselt oft das Versteck! Folgt dem Leuchtstern durch den Dschungel zum <b>geheimen Dorf</b> und findet den <b>Schatz</b>. Nachts schlaft ihr in Höhlen und Baumhäusern. Da kann man auch hineingehen! Lumis können Löcher buddeln und aus Stöcken Hütten bauen.</p>
+    <p>Versteckt euch vor <b>Zottel</b>, dem zotteligen Vogel. Ihr habt 5 Herzen. Wechselt oft das Versteck! Folgt dem Leuchtstern durch den Dschungel zum <b>geheimen Dorf</b> und findet den <b>Schatz</b>. Nachts schlaft ihr in Höhlen und Baumhäusern. Da kann man auch hineingehen! Lumis können Löcher buddeln, aus Stöcken Hütten bauen und an Lianen klettern und schwingen (neben einer Liane hüpfen).</p>
     <div class="btns">
       <button id="b2">Zu zweit spielen</button>
       <button id="b1" class="alt">Allein spielen</button>
@@ -199,10 +199,11 @@ function makeCave(x,z){
   scene.add(g);addOb(x,z,5.4);
   sleeps.push({x,z:z+7.2,r:3.4,kind:'Höhle'});lampAt(x+2.8,z+6.2);
 }
+const bigCrowns=[];
 function makeHollowTree(x,z){
   const y=H(x,z),g=new THREE.Group();g.position.set(x,y,z);
   const t=new THREE.Mesh(new THREE.CylinderGeometry(1.4,1.9,7,10),lam(0x7a5233));t.position.y=3.5;g.add(t);
-  const crown=new THREE.Mesh(new THREE.IcosahedronGeometry(4.6,1),lam(0x3f8f3a));crown.position.y=9;crown.scale.y=.85;g.add(crown);
+  const crown=new THREE.Mesh(new THREE.IcosahedronGeometry(4.6,1),new THREE.MeshLambertMaterial({color:0x3f8f3a,transparent:true}));crown.position.y=9;crown.scale.y=.85;g.add(crown);bigCrowns.push({m:crown,x,z});
   const door=new THREE.Mesh(new THREE.CircleGeometry(.9,16),basic(0x1a120a));door.scale.y=1.5;door.position.set(0,1.6,1.62);g.add(door);
   scene.add(g);addOb(x,z,1.8);
   sleeps.push({x,z:z+3,r:2.8,kind:'Baumhaus'});lampAt(x+1.5,z+2.2);
@@ -282,7 +283,7 @@ for(let i=0;i<6000&&bushes.length<230;i++){
 for(let i=0;i<120;i++){const x=rr(-170,170),z=rr(-170,170);if(walkable(x,z)&&freeSpot(x,z,1.5)&&clearOf(x,z,8)){rocks.push({x,y:H(x,z),z,s:rr(.5,1.3),r:rnd()});addOb(x,z,.8)}}
 for(let i=0;i<700;i++){const x=rr(-170,170),z=rr(-170,170);if(walkable(x,z))flowers.push({x,y:H(x,z),z,r:rnd()})}
 const trunkGeo=new THREE.CylinderGeometry(.2,.38,5.6,6);trunkGeo.translate(0,2.8,0);
-instanced(trunkGeo,lam(0xffffff),[...pines,...rounds],(t,d,c)=>{d.position.set(t.x,t.y,t.z);d.scale.setScalar(t.s);d.rotation.set(0,0,0);c.set(t.palm?0x9a7a4a:0x6a4a2e)});
+const allTrees=[...pines,...rounds];const mT=instanced(trunkGeo,lam(0xffffff),allTrees,(t,d,c)=>{d.position.set(t.x,t.y,t.z);d.scale.setScalar(t.s);d.rotation.set(0,0,0);c.set(t.palm?0x9a7a4a:0x6a4a2e)});
 const coneA=new THREE.IcosahedronGeometry(2.7,1);coneA.scale(1,.55,1);coneA.translate(0,6.2,0);const coneB=new THREE.IcosahedronGeometry(1.9,1);coneB.scale(1,.6,1);coneB.translate(1.3,7.1,.6);
 const pineCol=(t,c)=>c.setHSL(.3+t.r*.07,.6,.2+t.r*.1);
 const mA=instanced(coneA,lam(0xffffff),pines,(t,d,c)=>{d.position.set(t.x,t.y,t.z);d.scale.setScalar(t.s);d.rotation.y=t.r*6;pineCol(t,c)});
@@ -302,12 +303,15 @@ const fernMs=[0,1,2,3].map(k=>{const g=new THREE.SphereGeometry(1,8,4);g.scale(.
 instanced(new THREE.DodecahedronGeometry(.9),lam(0xffffff),rocks,(t,d,c)=>{d.position.set(t.x,t.y+.2,t.z);d.scale.set(t.s*1.2,t.s*.8,t.s);d.rotation.y=t.r*6;c.setHSL(.08,.06,.5+t.r*.15)});
 // cut-away: hide crowns of trees standing between camera and characters
 const tGrid=new Map();
-pines.forEach((t,i)=>{t.ms=[mA,mB,mL];t.i=i});rounds.forEach((t,i)=>{t.ms=[mR,...palmLeaves];t.i=i});
+allTrees.forEach((t,i)=>t.ti=i);
+pines.forEach((t,i)=>{t.ms=[mA,mB];t.i=i;const a=t.r*6;t.lx=t.x+(1.7*Math.cos(a)+.5*Math.sin(a))*t.s;t.lz=t.z+(-1.7*Math.sin(a)+.5*Math.cos(a))*t.s});rounds.forEach((t,i)=>{t.ms=[mR,...palmLeaves];t.i=i});
 [...pines,...rounds].forEach(t=>{const k=Math.floor(t.x/GRID)+','+Math.floor(t.z/GRID);(tGrid.get(k)||tGrid.set(k,[]).get(k)).push(t)});
+window.__hang=()=>players.map(p=>!!p.hang);
+function nearLiana(x,z){let best=null,bd=1.6;const gx=Math.floor(x/GRID),gz=Math.floor(z/GRID);for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++){const a=tGrid.get((gx+i)+','+(gz+j));if(a)for(const t of a){if(t.palm)continue;const d=Math.hypot(t.lx-x,t.lz-z);if(d<bd){bd=d;best=t}}}return best}
 let cutSet=new Set();const cd=new THREE.Object3D();
-function setTree(t,on){cd.position.set(t.x,t.y,t.z);cd.rotation.set(0,t.r*6,0);cd.scale.setScalar(on?t.s:.001);cd.updateMatrix();for(const m of t.ms){m.setMatrixAt(t.i,cd.matrix);m.instanceMatrix.needsUpdate=true}}
+function setTree(t,on){cd.position.set(t.x,t.y,t.z);cd.rotation.set(0,t.r*6,0);cd.scale.setScalar(on?t.s:.001);cd.updateMatrix();for(const m of t.ms){m.setMatrixAt(t.i,cd.matrix);m.instanceMatrix.needsUpdate=true}{cd.rotation.set(0,0,0);cd.updateMatrix();mT.setMatrixAt(t.ti,cd.matrix);mT.instanceMatrix.needsUpdate=true}}
 function cutaway(ents){const want=new Set();
-  for(const e of ents){const gx=Math.floor(e.x/GRID),gz=Math.floor(e.z/GRID);for(let i=-1;i<=1;i++)for(let j=0;j<=2;j++){const a=tGrid.get((gx+i)+','+(gz+j));if(a)for(const t of a){const dx=t.x-e.x,dz=t.z-e.z;if(dz>-2&&dz<14&&Math.abs(dx)<5)want.add(t)}}}
+  for(const e of ents){const gx=Math.floor(e.x/GRID),gz=Math.floor(e.z/GRID);for(let i=-1;i<=1;i++)for(let j=0;j<=2;j++){const a=tGrid.get((gx+i)+','+(gz+j));if(a)for(const t of a){const dx=t.x-e.x,dz=t.z-e.z;if(dz>-2&&dz<14&&Math.abs(dx)<5&&!players.some(p=>p.hang&&p.hang.tr===t))want.add(t)}}}
   for(const t of cutSet)if(!want.has(t))setTree(t,true);for(const t of want)if(!cutSet.has(t))setTree(t,false);cutSet=want}
 const fCols=[0xff7aa8,0xffd84a,0xffffff,0xa77bff,0xff9a4a];
 const mF=instanced(new THREE.SphereGeometry(.14,5,4),lam(0xffffff),flowers,(t,d,c)=>{d.position.set(t.x,t.y+.15,t.z);d.scale.setScalar(1);c.set(fCols[Math.floor(t.r*5)])});
@@ -618,13 +622,14 @@ function stepToward(z,tx,tz,sp,dt){const dx=tx-z.x,dz=tz-z.z,d=Math.hypot(dx,dz)
 function updZottel(z,dt){
   if(z.state==='gone'){z.t+=dt;z.y+=dt*6;z.x+=dt*4;z.m.root.scale.setScalar(Math.max(.01,1-z.t/4)*z.base);if(z.t>4)z.m.root.visible=false;return}
   const night=nightness>.5,grace=T<GRACE,range=(night?17:13)+(z.king?3:0);
-  const vis=inside?[]:players.filter(p=>p.ghost<=0&&p.bush<0);
+  const vis=inside?[]:players.filter(p=>p.ghost<=0&&p.bush<0&&!p.hang);
   const seen=z.state==='search'?vis.find(p=>canSee(z,p,6)):vis.find(p=>canSee(z,p,range));
   if(seen&&z.state!=='chase'&&z.state!=='look2'){z.state='chase';z.target=seen;sfx.alarm();
     if(!z.warned){z.warned=1;say('Zottel hat euch gesehen! Lauft weg und versteckt euch in einem Busch!',3.5,true,true)}}
   if(z.state==='chase'){
     const p=z.target;
     if(!p||p.ghost>0){z.state='patrol';pickWaypoint(z)}
+    else if(p.hang){z.state='look';z.t=2;z.lx=undefined}
     else if(p.bush>=0){const d=Math.hypot(p.x-z.x,p.z-z.z);
       if(!grace&&d<6){z.state='search';z.bush=p.bush;say(`Zottel hat gesehen, wie Lumi ${p.i+1} in den Busch gehüpft ist! Schnell raus und weg!`,3.5,true,true)}
       else{z.state='look';z.t=2;z.lx=p.x;z.lz=p.z}}
@@ -654,6 +659,14 @@ function updZottel(z,dt){
 function updPlayer(p,dt){
   const inp=readInput(p);
   if(p.ghost>0)p.ghost-=dt;
+  if(p.hang){const h=p.hang;h.t+=dt;p.bush=-1;p.dig=0;
+    const top=h.tr.y+4.6*h.tr.s;p.y=Math.min(top,p.y+dt*4);p.x=h.tr.lx;p.z=h.tr.lz+.35;p.phase+=dt*6;
+    if(h.t>6&&!h.warn){h.warn=1;say(`Die Arme von Lumi ${p.i+1} werden müde! Gleich lässt es los.`,2.5,true)}
+    const jp=inp.j&&!p.prevJ;p.prevJ=inp.j;
+    if(jp||h.t>8){p.hang=null;p.ground=false;p.vy=jp?7:0;
+      if(jp){const m=Math.hypot(inp.x,inp.z),dx=m>.1?inp.x/m:Math.sin(p.face),dz=m>.1?inp.z/m:Math.cos(p.face);p.vx=dx*13;p.vz=dz*13;p.face=Math.atan2(dx,dz);sfx.jump();
+        if(!p.swungOnce){p.swungOnce=1;say('Huiii! Mit der Liane fliegt man weit!',2.5)}}}
+    return}
   let sp=7*(tired>=1?.55:1);
   let nx=p.x+inp.x*sp*dt,nz=p.z+inp.z*sp*dt;
   const other=players.find(q=>q!==p);
@@ -665,7 +678,9 @@ function updPlayer(p,dt){
       if(d>6.3&&!(dz>5&&Math.abs(dx)<2.4)){nx=r.x+dx/d*6.3;nz=r.z+dz/d*6.3}p.x=nx;p.z=nz}
     else{moveTo(p,nx,nz);collide(p)}const ta=Math.atan2(inp.x,inp.z);p.face+=Math.atan2(Math.sin(ta-p.face),Math.cos(ta-p.face))*Math.min(1,dt*12);p.phase+=dt*sp*1.7}
   const gy=inside?ROOMY:H(p.x,p.z);
-  if(inp.j&&!p.prevJ&&p.ground){p.vy=8.5;p.ground=false;sfx.jump()}
+  if(inp.j&&!p.prevJ&&p.ground){const li=inside?null:nearLiana(p.x,p.z);
+    if(li&&p.ghost<=0){p.hang={tr:li,t:0};beep(520,.15,'triangle',.1,1.5);if(!p.hungOnce){p.hungOnce=1;say(`Lumi ${p.i+1} klettert an der Liane hoch! Da oben sieht Zottel dich nicht. Nochmal hüpfen zum Schwingen.`,4,false,true)}p.prevJ=inp.j;return}
+    p.vy=8.5;p.ground=false;sfx.jump()}
   p.prevJ=inp.j;
   if(inp.d&&p.ground&&!inside&&p.bush<0&&!moving&&p.ghost<=0){p.dig=(p.dig||0)+dt;if(Math.random()<dt*14)puffDirt(p.x,p.y,p.z);
     if(p.dig>1){p.dig=0;if(bushes.some(b=>Math.hypot(b.x-p.x,b.z-p.z)<2.4))say('Hier ist schon ein Versteck!',2);
@@ -673,7 +688,7 @@ function updPlayer(p,dt){
   else p.dig=0;
   if(inp.b&&!p.prevB)buildHut(p);p.prevB=inp.b;
   pickSticks(p);
-  if(!p.ground){p.vy-=24*dt;p.y+=p.vy*dt;if(p.y<=gy){p.y=gy;p.ground=true;p.land=.25}}else p.y=gy;
+  if(!p.ground){p.vy-=24*dt;p.y+=p.vy*dt;if(p.vx||p.vz){moveTo(p,p.x+p.vx*dt,p.z+p.vz*dt);collide(p)}const g2=inside?ROOMY:H(p.x,p.z);if(p.y<=g2){p.y=g2;p.ground=true;p.land=.25;p.vx=p.vz=0}}else p.y=gy;
   const b=p.ground&&!inside?nearestBush(p.x,p.z,1.9):-1;
   if(b!==p.bush){if(b>=0&&p.bush<0)sfx.hide();p.bush=b;p.stay=0}
   if(p.bush>=0){p.stay+=dt;const lim=nightness>.5?7:10;bushes[p.bush].shake=(T>=GRACE&&p.stay>lim-3)?1:(zottels.some(z=>z.bush===p.bush&&(z.state==='search'||z.state==='sniff'))?1:0)}
@@ -738,9 +753,9 @@ function visuals(dt){
     const walk=Math.sin(p.phase);m.legs[0].rotation.x=walk*.7;m.legs[1].rotation.x=-walk*.7;m.g.position.y=Math.abs(Math.cos(p.phase))*.08;
     p.land=Math.max(0,(p.land||0)-dt);const sq=p.ground?1-p.land*.6:1.08;m.g.scale.set(2-sq,sq,2-sq);
     m.head.rotation.z=hid?Math.sin(T*2)*.15:0;
-    m.blob.position.set(p.x,(inside?ROOMY:H(p.x,p.z))+.05,p.z);m.root.rotation.x=p.sleeping?-1.35:0;if(p.sleeping)m.root.position.y=p.y+.4;m.blob.material.opacity=hid?0:1;
+    m.blob.position.set(p.x,(inside?ROOMY:H(p.x,p.z))+.05,p.z);m.root.rotation.x=p.sleeping?-1.35:0;if(p.hang){m.root.rotation.y=Math.PI*0+Math.sin(T*2)*.3;m.legs[0].rotation.x=Math.sin(T*6)*.5;m.legs[1].rotation.x=-Math.sin(T*6)*.5}if(p.sleeping)m.root.position.y=p.y+.4;m.blob.material.opacity=hid?0:1;
     m.mat.emissive.setRGB(.13+nightness*.25,.14+nightness*.25,.16+nightness*.3);
-    let t=nPlayers>1?String(p.i+1):'Lumi';if(inside&&sleepT>0)t='Zzz';if(p.dig>0)t='buddel buddel...';if(hid)t=inHole?`Lumi ${p.i+1} im Loch`:`Lumi ${p.i+1} versteckt`;else if(p.ghost>0)t='Puh!';p.tag.style.boxShadow=`0 0 0 3px ${p.i?'#4aa8ff':'#ffd84a'}`;placeTag(p.tag,p.x,p.y+2.6,p.z,t)}
+    let t=nPlayers>1?String(p.i+1):'Lumi';if(inside&&sleepT>0)t='Zzz';if(p.dig>0)t='buddel buddel...';if(p.hang)t=`Lumi ${p.i+1} an der Liane`;if(hid)t=inHole?`Lumi ${p.i+1} im Loch`:`Lumi ${p.i+1} versteckt`;else if(p.ghost>0)t='Puh!';p.tag.style.boxShadow=`0 0 0 3px ${p.i?'#4aa8ff':'#ffd84a'}`;placeTag(p.tag,p.x,p.y+2.6,p.z,t)}
   for(const z of zottels){const m=z.m;if(!m.root.visible||inside){z.tag.style.display='none';continue}
     if(z.scare>0)z.scare-=dt;const y=z.state==='gone'?z.y:H(z.x,z.z)+(z.scare>0?Math.abs(Math.sin(z.scare*8))*.6:0);if(z.state!=='gone')z.y=y;m.root.position.set(z.x,y,z.z);m.root.rotation.y=z.a;
     const w=Math.sin(z.phase);m.legs[0].rotation.x=w*.5;m.legs[1].rotation.x=-w*.5;m.g.position.y=Math.abs(w)*.06;
@@ -748,6 +763,7 @@ function visuals(dt){
     const chase=z.state==='chase',srch=z.state==='search'||z.state==='sniff';
     const r=z.state==='search'?6:(nightness>.5?17:13)+(z.king?3:0);m.fan.scale.setScalar(r);m.fan.material.color.set(chase?0xff4a3a:srch?0xffa03a:0xffe24a);m.fan.material.opacity=z.state==='gone'?0:chase?.28:.18;
     placeTag(z.tag,z.x,y+4.4,z.z,chase?'!':srch?'?':z.state==='look'?'?':'');z.tag.classList.toggle('q',!chase)}
+  for(const c of bigCrowns){const near=mode!=='menu'&&players.some(p=>Math.abs(c.x-p.x)<7&&c.z-p.z>-4&&c.z-p.z<17);c.m.material.opacity=lerp(c.m.material.opacity,near?.18:1,Math.min(1,dt*6));c.m.material.depthWrite=c.m.material.opacity>.9}
   if(mode!=='menu'&&!inside)cutaway([...players,...zottels.filter(z=>z.state!=='gone'&&Math.hypot(z.x-camX,z.z-camZ)<50)]);
   shakeBushes();bushes.forEach(b=>{if(!players.some(p=>p.bush===bushes.indexOf(b)))b.shake=Math.max(0,b.shake-dt*.5)});
   // sky & light
@@ -800,7 +816,7 @@ function loop(now){
   updCamera(dt);renderer.render(scene,cam);
 }
 requestAnimationFrame(loop);
-window.__L={storm:()=>{storm.next=0},stormOn:()=>storm.on,sticks:n=>{stickCount=n},inside:()=>!!inside,tp(x,z){players.forEach((p,i)=>{p.x=x+i*1.5;p.z=z})},st:()=>({T,phase,dayT,nightness,tired,villageFound,won,nights,players:players.map(p=>({x:p.x,z:p.z,bush:p.bush,stay:p.stay,found:p.found})),zottels:zottels.map(z=>({x:z.x,z:z.z,state:z.state,frus:z.frus}))}),setT(v){T=v},setDay(v){dayT=v},bush(i){return bushes[i]},nb:(x,z)=>nearestBush(x,z,99),z0:(x,z)=>{zottels[0].x=x;zottels[0].z=z}};
+window.__L={cut:()=>[...cutSet].length,near:(x,z)=>pines.concat(rounds).filter(t=>Math.hypot(t.x-x,t.z-z)<8).map(t=>[+(t.x-x).toFixed(1),+(t.z-z).toFixed(1),t.palm||0,+t.s.toFixed(2),cutSet.has(t)]),liana:()=>{const t=pines.find(t=>walkable(t.lx,t.lz)&&Math.abs(t.x)<120&&Math.abs(t.z)<120);return{x:t.lx,z:t.lz}},hang:()=>__hang(),storm:()=>{storm.next=0},stormOn:()=>storm.on,sticks:n=>{stickCount=n},inside:()=>!!inside,tp(x,z){players.forEach((p,i)=>{p.x=x+i*1.5;p.z=z})},st:()=>({T,phase,dayT,nightness,tired,villageFound,won,nights,players:players.map(p=>({x:p.x,z:p.z,bush:p.bush,stay:p.stay,found:p.found})),zottels:zottels.map(z=>({x:z.x,z:z.z,state:z.state,frus:z.frus}))}),setT(v){T=v},setDay(v){dayT=v},bush(i){return bushes[i]},nb:(x,z)=>nearestBush(x,z,99),z0:(x,z)=>{zottels[0].x=x;zottels[0].z=z}};
 }
 </script>
 </body>
