@@ -342,6 +342,8 @@ function renderFish(){
       if(t.f.boot){const o=bootP.get();o.position.set(x,y,z);o.rotation.set(clock*6,0,clock*8);o.scale.setScalar(.9)}else{const o=fishP.get();placeFish(o,x,y,z,1,t.f.col,t.f.gold,clock,.85);o.rotation.set(clock*8,0,clock*10)}}
   }
   fishP.end();bootP.end();crabP.end();pikeP.end();
+  if(G.state!=='menu'){const cx_=Math.max(-5,Math.min(5,avgK(q=>wx(q.x)))),cy_=Math.max(-7,Math.min(0,avgK(q=>wy(q.y))));
+    follow(cx_,cy_,(x,y)=>V3(x*.6+3,y*.45+3.6,18),(x,y)=>V3(x*.85,y*.55-1.1,0))}
 }
 const _v=new THREE.Vector3();
 function P3(v){_v.copy(v).project(cam);return{x:(_v.x+1)/2*W,y:(1-_v.y)/2*H}}
@@ -451,6 +453,8 @@ function renderKakao(){
     o.userData.m.color.set(p.ranzig?'#86b82c':'#6b3a1e').lerp(new THREE.Color(p.ranzig?'#86b82c':'#8f9a2c'),p.ranzig?0:t*t);
     o.children.forEach((ch,i)=>{const [ox,oz,s]=p.offs[i],sc=p.r*s*Math.max(.05,p.dirt)*warn;ch.position.set(p.x+ox*p.r,.03+i*.002,p.z+oz*p.r);ch.scale.set(sc,1,sc*.85)})}
   pudP.end();
+  if(G.state!=='menu'){const cx_=Math.max(-6,Math.min(6,avgK(q=>q.x))),cz_=Math.max(-3,Math.min(4,avgK(q=>q.z))); 
+    follow(cx_,cz_,(x,z)=>V3(x*.7,9.5,z*.5+12.5),(x,z)=>V3(x*.9,0,z*.8-.8))}
 }
 function overlayKakao(){
   for(const p of puds)if(p.ranzig){for(let i=0;i<3;i++){const q=P3(V3(p.x+(i-1)*.4,.6+((clock*.8+i*.33)%1)*1.6,p.z));cx.strokeStyle='#7bbf2a';cx.lineWidth=3;cx.globalAlpha=.8;cx.beginPath();cx.moveTo(q.x,q.y);cx.quadraticCurveTo(q.x+8,q.y-8,q.x,q.y-16);cx.quadraticCurveTo(q.x-8,q.y-24,q.x,q.y-32);cx.stroke();cx.globalAlpha=1}
@@ -501,7 +505,7 @@ function newClog(){let f,x,tries=0;do{f=Math.floor(Math.random()*3);x=-9+Math.ra
   return{f,x,dir:Math.random()<.5?1:-1,hits:0,p:0,stun:0,v:null,blub:2}}
 function clogPos(){if(!clog)return null;if(clog.v){const t=clog.v.t;return V3(VX,PY(clog.v.from)+(PY(clog.v.to)-PY(clog.v.from))*t,.25)}return V3(clog.x,PY(clog.f),.25)}
 function inReach(){return !!clog&&!clog.v&&k.climb==null&&k.f===clog.f&&Math.abs(k.x-clog.x)<1.2}
-function startKlo(){const c=G.cfg=KLO(G.level);Object.assign(G,{state:'play',score:0,end:0,time:1,worst:0,misses:0});
+function startKlo(){kloCam.x=null;const c=G.cfg=KLO(G.level);Object.assign(G,{state:'play',score:0,end:0,time:1,worst:0,misses:0});
   k={f:0,x:-10,y:0,climb:null,face:1,kick:0,stun:0,anim:0,carry:[],air:1,under:false,z:0,tf:null,tx:0,cool:0,walking:false};
   kl={hint:5,talkT:4,next:0,dv:null,flush:0};clog=newClog();parts=[];texts=[];says=[];duck2.visible=false;kingToilet.userData.water.position.y=.85;
   Object.assign(king,{mouth:0,face:'ok',fx:0,idle:4,dance:0});say('king',NP===2?'Lio! '+NAMES[1]+'! Mein Klo ist verstopft!':'Lio! Mein Klo ist verstopft! Finde die Verstopfung!',3)}
@@ -541,7 +545,13 @@ function updateKlo(dt){const play=G.state==='play',c=G.cfg;kl.hint-=dt;
   if(play){kl.talkT-=dt;if(kl.talkT<=0){kl.talkT=4+Math.random()*2;say('king',pr>.6?pick(['Schneller, Lio! Es blubbert!','Oh oh oh, gleich läuft es über!']):pick(['Lio, wo bist du?','Ich muss DRINGEND!','Hopp hopp, Lio!','Kletter, Lio, kletter!']),1.6)}}
   if(kl.dv){const d=kl.dv;d.vy-=14*dt;d.x+=d.vx*dt;d.y+=d.vy*dt;d.z+=d.vz*dt;d.rot+=dt*8;if(d.y<FY[3]+.27){d.y=FY[3]+.27;d.vy=Math.abs(d.vy)>1.5?-d.vy*.4:0;d.vx*=.6;d.vz*=.6;d.rot*=.5}}
   tick(dt)}
+const kloCam={x:null,y:null},folCam={x:null,y:null};
+function follow(tx,ty,pos,look){if(folCam.x==null||folCam.t!==G.task){folCam.x=tx;folCam.y=ty;folCam.t=G.task}const a=Math.min(1,lastDt*2.5);folCam.x+=(tx-folCam.x)*a;folCam.y+=(ty-folCam.y)*a;const P_=pos(folCam.x,folCam.y),L=look(folCam.x,folCam.y);cam.position.copy(P_);cam.lookAt(L);cam.updateMatrixWorld()}
+function avgK(f){let v=0;for(let i=0;i<NP;i++)v+=f(PL[i].k);return v/NP}
 function renderKlo(){
+  {let ax=0,ay=0;for(let i=0;i<NP;i++){ax+=PL[i].k.x;ay+=PL[i].k.y}ax/=NP;ay/=NP;const tx=Math.max(-4,Math.min(4,ax*.6)),ty=Math.max(5,Math.min(7.5,ay+2.5));
+   if(kloCam.x==null){kloCam.x=tx;kloCam.y=ty}const a=Math.min(1,lastDt*2.5);kloCam.x+=(tx-kloCam.x)*a;kloCam.y+=(ty-kloCam.y)*a;
+   cam.position.set(kloCam.x*.6+4.5,kloCam.y+3.2,25);cam.lookAt(kloCam.x,kloCam.y-.2,0);cam.updateMatrixWorld()}
   for(let pi=0;pi<NP;pi++){useP(pi);
   KN.visible=G.state!=='menu';KN.scale.setScalar(.85);KN.position.set(k.x,k.y,.35);KB.rotation.set(0,0,0);
   if(k.climb!=null){KN.rotation.y=Math.PI;KB.position.y=1.47;const s=Math.sin(k.kick);kFeet[0].position.y=-.8+s*.12;kFeet[1].position.y=-.8-s*.12;kArms.forEach((a,i)=>aimArm(a,(i?1:-1)*.35,1.1+(i?s:-s)*.25,-.2))}
@@ -608,7 +618,7 @@ function draw(){if(G.task===0){renderFish()}else{hideFishPools();if(G.task===1)r
   cx.setTransform(1,0,0,1,0,0);cx.clearRect(0,0,cv.width,cv.height);cx.setTransform(cv.width/W,0,0,cv.height/H,0,0);
   if(G.state==='menu')return;[overlayFish,overlayKakao,overlayKlo][G.task]();rankBadge()}
 function starsFor(){if(G.task===0){const r=G.time/G.cfg.time;return r>.45?3:r>.2?2:1}if(G.task===1)return Math.max(1,3-G.stink);return G.worst<.5?3:G.worst<.8?2:1}
-function startLevel(){setMode(G.task);useP(0);[startFish,startKakao,startKlo][G.task]();PL[0].k=k;const k2=JSON.parse(JSON.stringify(k));if(G.task===0)k2.x+=70;else if(G.task===1)k2.x+=1.6;else k2.x+=1.4;PL[1].k=k2;for(const p of PL)p.w={lean:0,lv:0,amp:0,ph:Math.random()*6,px:null};useP(0);ov.hidden=true}
+function startLevel(){folCam.x=null;setMode(G.task);useP(0);[startFish,startKakao,startKlo][G.task]();PL[0].k=k;const k2=JSON.parse(JSON.stringify(k));if(G.task===0)k2.x+=70;else if(G.task===1)k2.x+=1.6;else k2.x+=1.4;PL[1].k=k2;for(const p of PL)p.w={lean:0,lv:0,amp:0,ph:Math.random()*6,px:null};useP(0);ov.hidden=true}
 function go(){audio();sfx.splash();startLevel()}
 function startTask(t){G.task=t;G.level=1;go()}
 const starsHTML=n=>'<div class="stars">'+[1,2,3].map(i=>i<=n?'★':'<span class="off">★</span>').join('')+'</div>';
