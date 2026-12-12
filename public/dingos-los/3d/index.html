@@ -39,6 +39,7 @@ button:focus-visible{outline:3px solid var(--water);outline-offset:2px}
 .pill{background:rgba(255,250,240,.92);border:3px solid var(--edge);border-radius:99px;padding:3px 12px;color:#4a2209;font-weight:900;white-space:nowrap}
 #prog{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);width:min(320px,50%);height:12px;border-radius:9px;background:rgba(255,250,240,.75);border:2px solid var(--edge);pointer-events:none}
 #prog i{position:absolute;top:50%;width:18px;height:18px;margin:-9px 0 0 -9px;border-radius:50%;background:#e8862e;border:2px solid var(--edge)}
+#prog #pf{background:#ff3a1a;display:none;width:14px;height:14px;margin:-7px 0 0 -7px}
 #prog b{position:absolute;right:-6px;top:50%;width:20px;height:20px;margin-top:-10px;border-radius:50%;background:var(--water);border:2px solid var(--edge)}
 #banner{position:absolute;left:50%;top:58px;transform:translateX(-50%);background:#4a2209;color:#ffe6b8;font:400 clamp(16px,2.6vw,22px)/1.2 'Lilita One',sans-serif;padding:8px 18px;border-radius:14px;text-align:center;max-width:90%;pointer-events:none;opacity:0;transition:opacity .25s}
 #banner.on{opacity:1}#banner.warn{background:var(--hot);color:#fff;animation:shake .3s infinite}
@@ -95,7 +96,7 @@ body.touch .hint{display:none}
    <div class="meter"><svg viewBox="0 0 24 24"><path d="M12 2C9 7 5 10.5 5 15a7 7 0 0 0 14 0c0-4.5-4-8-7-13z" fill="#2fa8f0" stroke="#4a2209" stroke-width="2"/><path d="M9 15a3 3 0 0 0 3 3" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/></svg><div class="bar" id="bar"><i id="tb"></i></div></div>
    <div class="pill" id="dc">0 / 0 Tropfen</div>
   </div>
-  <div id="prog"><b></b><i id="pk"></i></div>
+  <div id="prog"><b></b><i id="pf"></i><i id="pk"></i></div>
   <div id="banner"></div>
   <div class="bub" id="bub1"></div><div class="bub" id="bub2"></div>
   <div id="ov"><div class="card" id="card"><h2>Dingos los! 3D</h2><p>Das Spiel lädt …</p></div></div>
@@ -127,13 +128,23 @@ const LEVELS=[
   hints:['Spring über die Baumstämme!','Im Wasserloch wohnt ein Krokodil. Geh lieber außen herum!','Probier die Hüpf-Pilze! Da oben gibt es Tropfen.']},
  {name:'Sandsturm!',theme:'desert',len:180,drain:2.6,seed:41,drops:14,spikes:8,lizards:3,rocks:true,storm:[7,2.5,5],eagles:[[-110,-170]],tip:'Achtung, Sandsturm! Wenn der Wind kommt, versteck dich hinter einem Felsen.',
   hints:['Ein Sandsturm kommt! Versteck dich dann hinter einem Felsen.','Der Wind schiebt dich zurück. Warte hinter einem Felsen!','Da ist wieder der Adler!']},
- {name:'Der große Sandsturm',theme:'sunset',len:230,drain:2.8,seed:59,drops:18,spikes:12,lizards:4,rocks:true,pools:2,storm:[6,2,6],eagles:[[-40,-100],[-150,-220]],tip:'Der große Sandsturm am Abend. Mit Adlern und Krokodilen! Schaffst du es bis zum Wasser?',
-  hints:['Das ist der größte Sturm von allen!','Hinter den Felsen bist du sicher.','Ich kann das Wasser schon riechen!']}
+ {name:'Der große Sandsturm',theme:'sunset',len:230,drain:1.6,seed:59,drops:18,spikes:12,lizards:4,rocks:true,pools:2,storm:[6,2,6],eagles:[[-40,-100],[-150,-220]],tip:'Der große Sandsturm am Abend. Mit Adlern und Krokodilen! Schaffst du es bis zum Wasser?',
+  hints:['Das ist der größte Sturm von allen!','Hinter den Felsen bist du sicher.','Ich kann das Wasser schon riechen!']},
+ {name:'Buschfeuer!',theme:'fire',len:200,drain:2.4,seed:71,drops:16,spikes:12,lizards:4,logs:4,fire:4.8,tip:'Ein Buschfeuer! Das Feuer kommt von hinten. Lauf so schnell du kannst zur Wasserstelle!',
+  hints:['Lauf, Rudi! Das Feuer ist hinter dir!','Spring über die Stämme. Nicht stehen bleiben!','Gleich bist du am Wasser!']},
+ {name:'Känguru-Herde',theme:'desert',len:200,drain:2.6,seed:83,drops:16,spikes:8,roos:true,eagles:[[-120,-190]],tip:'Eine Känguru-Herde hüpft dir entgegen! Weich aus oder spring auf ihre Köpfe.',
+  hints:['Spring auf ein Känguru, dann fliegst du hoch!','Die Kängurus haben es eilig!','Achtung, der Adler ist auch wieder da!']},
+ {name:'Nacht im Wald',theme:'night',len:200,drain:2.6,seed:97,drops:18,spikes:8,logs:5,mush:3,trees:14,pools:3,lizards:2,tip:'Es ist Nacht. Nur der Mond und die Glühwürmchen leuchten. Pass auf die Krokodile auf!',
+  hints:['Psst! Im Dunkeln schlafen die Krokodile nicht.','Die Tropfen leuchten im Dunkeln!','Da vorne glitzert das Wasser!']},
+ {name:'Das Riesen-Krokodil',theme:'sunset',len:200,drain:2.0,seed:113,drops:16,spikes:10,lizards:4,pools:2,boss:true,eagles:[[-60,-130]],tip:'Ein Riesen-Krokodil bewacht die letzte Wasserstelle! Wenn es müde ist, lauf schnell vorbei.',
+  hints:['Das Riesen-Krokodil wohnt ganz am Ende.','Lass es zuschnappen. Danach ist es müde!','Jetzt gilt es, Rudi! Du schaffst das!']}
 ];
 const BUD=[{n:'Kiki',b:0xd9a35a,acc:'bandana'},{n:'Bruno',b:0xc56a2a,acc:'brille'},{n:'Fritzi',b:0xf2b768,acc:'blume'},{n:'Olli',b:0x8a5a3a,acc:'hut'}];
 const TH={
  desert:{sky:0x8fd8f7,fog:0xffe2b0,ground:0xe8953f,path:0xf4b462,far:0xd65a35,far2:0xe9784a,bush:0x9aa83a,spike:0xc4b53a,rock:0xb04e2e,sand:0xe7b070},
  forest:{sky:0x9be2f7,fog:0xd8f3c8,ground:0x5cb85a,path:0xa77a4a,far:0x3f9e62,far2:0x2f7d4b,bush:0x2f8a42,spike:0x2d6a33,rock:0x7d8088,sand:0xc9b48a},
+ fire:{sky:0xff7a3a,fog:0xff9a5a,ground:0xb45a2a,path:0xdc8f52,far:0x7a2a1a,far2:0x9a3a22,bush:0x6a5a20,spike:0xa89a30,rock:0x7a3020,sand:0x8a5040},
+ night:{sky:0x0e1a3a,fog:0x0e1a3a,ground:0x2e5a3a,path:0x6a5438,far:0x1f4a3a,far2:0x1a3a30,bush:0x1f5a2a,spike:0x2d6a33,rock:0x55586a,sand:0x445566},
  sunset:{sky:0xff9a62,fog:0xffc27a,ground:0xd27238,path:0xe8a060,far:0x8a3426,far2:0xa8452e,bush:0x8a8a30,spike:0xb8a533,rock:0x8e3a28,sand:0xe09860}
 };
 const KEY='dingos-los-3d-v1';
@@ -144,8 +155,9 @@ const store=()=>{try{localStorage.setItem(KEY,JSON.stringify(save))}catch(e){}};
 // ---------- Three ----------
 const R=new THREE.WebGLRenderer({canvas:cv,antialias:true});
 const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(58,1,.1,125);
-scene.add(new THREE.HemisphereLight(0xfff6e0,0x9a6a40,.8));
+const hemi=new THREE.HemisphereLight(0xfff6e0,0x9a6a40,.8);scene.add(hemi);
 const sunL=new THREE.DirectionalLight(0xffffff,.75);sunL.position.set(-6,12,5);scene.add(sunL);
+const lamp=new THREE.PointLight(0xffd9a0,0,18,1.2);scene.add(lamp);
 const SPH=new THREE.SphereGeometry(1,16,12),CONE=new THREE.ConeGeometry(1,1,10),CYL=new THREE.CylinderGeometry(1,1,1,12),BOX=new THREE.BoxGeometry(1,1,1),CIRC=new THREE.CircleGeometry(1,28),DOD=new THREE.DodecahedronGeometry(1,0),ICO=new THREE.IcosahedronGeometry(1,0);
 const matCache={};
 const M=c=>matCache[c]||(matCache[c]=new THREE.MeshLambertMaterial({color:c}));
@@ -211,6 +223,17 @@ function makeCroc(){
  mesh(BOX,dk,0,-.12,-.6,jaw).scale.set(.5,.14,1.1);
  return {g,top};
 }
+function makeRoo(){
+ const g=new THREE.Group();world.add(g);const c=M(0xb9733a),cr=M(0xf3d3a8),bk=M(0x2a1406);
+ const b=mesh(SPH,c,0,1.05,0,g);b.scale.set(.45,.65,.45);b.rotation.x=-.25;
+ mesh(SPH,cr,0,1.0,-.28,g).scale.set(.3,.45,.2);
+ mesh(SPH,c,0,1.85,-.2,g).scale.set(.25,.24,.3);mesh(SPH,c,0,1.78,-.48,g).scale.set(.13,.12,.18);mesh(SPH,bk,0,1.8,-.64,g).scale.setScalar(.05);
+ for(const s of[-1,1]){const e=mesh(CONE,c,s*.13,2.2,-.12,g);e.scale.set(.08,.38,.05);e.rotation.z=-s*.2;mesh(SPH,bk,s*.12,1.92,-.4,g).scale.setScalar(.045);
+  const f=mesh(BOX,c,s*.2,.08,-.25,g);f.scale.set(.16,.12,.7);const a=mesh(CYL,c,s*.22,1.25,-.38,g);a.scale.set(.06,.35,.06);a.rotation.x=.8}
+ const t=mesh(CONE,c,0,.45,.75,g);t.scale.set(.16,1.4,.16);t.rotation.x=Math.PI/2+.5;
+ blob(g,.6,.8);
+ return g;
+}
 function makeLizard(){
  const g=new THREE.Group();world.add(g);const c=M(0x6b8e3a);
  mesh(SPH,c,0,.22,0,g).scale.set(.25,.17,.6);
@@ -241,8 +264,9 @@ function makeMush(){
  for(let i=0;i<6;i++)mesh(SPH,M(0xffffff),Math.cos(i)*.5,.85+(i%2)*.1,Math.sin(i)*.5,g).scale.setScalar(.1);
  return g;
 }
-function makeTree(x,z,s){
+function makeTree(x,z,s,tall){
  const g=new THREE.Group();g.position.set(x,0,z);world.add(g);
+ if(tall){mesh(CYL,M(0x8b5a2b),0,.65,0,g).scale.set(.48,1.3,.48);const t=mesh(CIRC,M(0xd9a565),0,1.31,0,g);t.rotation.x=-Math.PI/2;t.scale.setScalar(.45);mesh(SPH,M(0x5d8f2e),.3,.3,.35,g).scale.set(.25,.2,.25);blob(g,.7,.7);return g}
  mesh(CYL,M(0xeee6d4),0,2,0,g).scale.set(.35*s,4,.35*s);
  const c=M(0x3c9a4f),c2=M(0x52b35f);
  mesh(ICO,c,0,4.4*s,0,g).scale.set(1.9*s,1.4*s,1.9*s);mesh(ICO,c2,.7*s,5*s,.3,g).scale.setScalar(1.2*s);
@@ -252,9 +276,11 @@ function textTex(t){const c=document.createElement('canvas');c.width=256;c.heigh
 
 // ---------- Level ----------
 let L,li=0,P,dm,pShadow,ents=[],solids=[],logs=[],pools=[],eagles=[],buddies=[],goal,time=0,mode='menu',stormT=0,phase='calm',storm=0,sheltered=false;
+let fireZ=99,fireT=0,fireG=null,roos=[],roosT=0,boss=null,flies=null,warnTxt='';
 let say1=null,drops=0,total=0,thirst=100,lowSaid=false,winT=0,sandPts,camZ=0;
 const keys={l:0,r:0,u:0,d:0,j:0};let jp=false,joy={x:0,y:0};
 const pick=a=>a[Math.floor(Math.random()*a.length)];
+const woods=()=>L.theme==='forest'||L.theme==='night';
 function rng(s){return()=>(s=(s*16807)%2147483647)/2147483647}
 function load(i){
  li=i;L=LEVELS[i];const th=TH[L.theme],r=rng(L.seed*997+7);
@@ -266,12 +292,13 @@ function load(i){
  const gr=mesh(new THREE.PlaneGeometry(200,len+140),M(th.ground),0,0,-len/2);gr.rotation.x=-Math.PI/2;
  const pa=mesh(new THREE.PlaneGeometry(XW*2+1.4,len+12),M(th.path),0,.01,-len/2+2);pa.rotation.x=-Math.PI/2;
  // Sonne
- const sun=new THREE.Mesh(SPH,new THREE.MeshBasicMaterial({color:0xfff3a8,fog:false}));sun.scale.setScalar(7);world.add(sun);world.userData.sun=sun;
+ const night=L.theme==='night';hemi.intensity=night?.28:.8;sunL.intensity=night?.18:.75;lamp.intensity=night?1.5:0;WATER.emissiveIntensity=night?1.3:.35;
+ const sun=new THREE.Mesh(SPH,new THREE.MeshBasicMaterial({color:night?0xf4f1d0:0xfff3a8,fog:false}));sun.scale.setScalar(night?4:7);world.add(sun);world.userData.sun=sun;
  // Landschaft
  for(let z=20;z>-len-90;z-=9){
   for(const s of[-1,1]){
    const x=s*(XW+3+r()*30);
-   if(L.theme==='forest'){if(r()<.85)makeTree(x,z+r()*6,.8+r()*.6)}
+   if(woods()){if(r()<.85)makeTree(x,z+r()*6,.8+r()*.6)}
    else if(r()<.3){const h=4+r()*7,w=4+r()*6,m=mesh(new THREE.CylinderGeometry(w*.75,w,h,7),FM(r()<.5?th.far:th.far2),s*(XW+16+r()*30),h/2,z);m.rotation.y=r()*3}
    else if(r()<.6){const b=mesh(ICO,FM(th.bush),x,.3,z+r()*6);b.scale.set(.8+r(),.5+r()*.4,.8+r())}
   }
@@ -289,7 +316,7 @@ function load(i){
  // Felsen in Reihen (Sturm)
  if(L.rocks)for(let z=-14;z>-len+10;z-=9+r()*3){const n=2+Math.floor(r()*2);for(let k=0;k<n;k++){const p=spot(z,z-1.5,2.6);if(!p)continue;const s=1.1+r()*.5;const m=mesh(DOD,FM(th.rock),p.x,s*.75,p.z);m.scale.set(s,s*1.15,s*.9);m.rotation.y=r()*3;blob(world,s*1.3,s*1.1,p.x,p.z);solids.push({x:p.x,z:p.z,r:s*.95});busy.push({x:p.x,z:p.z,r:s+.6})}}
  // Bäume im Weg
- for(let k=0;k<(L.trees||0);k++){const p=spot(-10,-len+10,2.5);if(!p)continue;makeTree(p.x,p.z,.7);solids.push({x:p.x,z:p.z,r:.4});busy.push({x:p.x,z:p.z,r:1})}
+ for(let k=0;k<(L.trees||0);k++){const p=spot(-10,-len+10,2.5);if(!p)continue;makeTree(p.x,p.z,.7,true);solids.push({x:p.x,z:p.z,r:.4});busy.push({x:p.x,z:p.z,r:1})}
  // Baumstämme
  for(let k=0;k<(L.logs||0);k++){const z=-len*(k+.5)/(L.logs+.3)-6,w=5+r()*4,x=(r()*2-1)*(XW-w/2);if(!free(x,z,1.5))continue;
   const m=mesh(CYL,M(0x8b5a2b),x,.38,z);m.scale.set(.38,w,.38);m.rotation.z=Math.PI/2;
@@ -299,7 +326,7 @@ function load(i){
  for(let k=0;k<(L.mush||0);k++){const p=spot(-12,-len+12,2.5);if(!p)continue;const g=makeMush();g.position.set(p.x,0,p.z);ents.push({k:'M',x:p.x,z:p.z,g,sq:0});busy.push({x:p.x,z:p.z,r:1.2});
   for(const y of[3.2,4.4]){const d=makeDrop();d.position.set(p.x,y,p.z-.6);ents.push({k:'o',x:p.x,y,z:p.z-.6,g:d});total++}}
  // Stachelgras
- for(let k=0;k<(L.spikes||0);k++){const p=spot(-12-(len-24)*k/L.spikes,-12-(len-24)*(k+1)/L.spikes,1.8);if(!p)continue;const g=makeSpike(th.spike,L.theme==='forest');g.position.set(p.x,0,p.z);ents.push({k:'C',x:p.x,z:p.z,g});busy.push({x:p.x,z:p.z,r:.9})}
+ for(let k=0;k<(L.spikes||0);k++){const p=spot(-12-(len-24)*k/L.spikes,-12-(len-24)*(k+1)/L.spikes,1.8);if(!p)continue;const g=makeSpike(th.spike,woods());g.position.set(p.x,0,p.z);ents.push({k:'C',x:p.x,z:p.z,g});busy.push({x:p.x,z:p.z,r:.9})}
  // Warane
  for(let k=0;k<(L.lizards||0);k++){const p=spot(-15-(len-30)*k/L.lizards,-15-(len-30)*(k+1)/L.lizards,1.5);if(!p)continue;const g=makeLizard();g.position.set(p.x,0,p.z);ents.push({k:'L',x:p.x,z:p.z,g,vx:(r()<.5?-1:1)*(1.6+r()),vy:0,y:0});busy.push({x:p.x,z:p.z,r:.8})}
  // Tropfen
@@ -315,6 +342,18 @@ function load(i){
  makeTree(-7,goal.z-3,1);makeTree(7.5,goal.z-1,.9);
  const post=mesh(CYL,M(0x7a4a22),-4.5,1,goal.z+5.5);post.scale.set(.1,2,.1);
  const sign=new THREE.Mesh(new THREE.PlaneGeometry(2.2,.82),new THREE.MeshBasicMaterial({map:textTex('Wasser!')}));sign.position.set(-4.5,2,goal.z+5.45);world.add(sign);
+ // Feuer
+ fireG=null;fireZ=99;fireT=2;
+ if(L.fire){fireZ=14;fireG=new THREE.Group();world.add(fireG);const fm=[new THREE.MeshBasicMaterial({color:0xff5a1f,transparent:true,opacity:.9}),new THREE.MeshBasicMaterial({color:0xffc23a,transparent:true,opacity:.9}),new THREE.MeshBasicMaterial({color:0x555555,transparent:true,opacity:.55})];
+  for(let k=0;k<26;k++){const x=-11+k*.88;const f=mesh(CONE,fm[k%2],x,.9,(k%3)*.5,fireG);f.scale.set(.7,3,.7);f.position.y=1.5;f.userData.b=2.6+(k%4)*.5;}}
+ // Kängurus, Boss
+ roos=[];roosT=2;boss=null;
+ if(L.boss){const c=makeCroc();c.g.scale.setScalar(2.2);const st=new THREE.Group();st.position.y=2.6;c.g.add(st);for(let k=0;k<3;k++)mesh(ICO,new THREE.MeshBasicMaterial({color:0xffe14d}),Math.cos(k*2.1)*.5,0,Math.sin(k*2.1)*.5,st).scale.setScalar(.16);st.visible=false;
+  boss={c,st,x:0,z:goal.z+9,dir:1,mode:'walk',t:0,open:0}}
+ // Glühwürmchen
+ flies=null;
+ if(night){const n=160,pos=new Float32Array(n*3);for(let k=0;k<n;k++){pos[k*3]=(Math.random()*2-1)*14;pos[k*3+1]=.4+Math.random()*4;pos[k*3+2]=-Math.random()*(len+20)}
+  const fg=new THREE.BufferGeometry();fg.setAttribute('position',new THREE.BufferAttribute(pos,3));flies=new THREE.Points(fg,new THREE.PointsMaterial({color:0xfff27a,size:.22,transparent:true,opacity:.95,depthWrite:false,fog:false}));world.add(flies)}
  // Rudi
  dm=makeDingo(0xe8862e,null);pShadow=blob(world,.7,1.1);
  P={x:0,z:2,y:0,vx:0,vz:0,vy:0,ground:true,face:0,jb:0,coy:0,inv:0,kb:0,cx:0,cz:2,run:0,water:0};
@@ -412,6 +451,26 @@ function update(dt){
   else if(e.st==='leave'){e.g.position.y+=dt*4;e.ring.visible=false;if(act&&e.g.position.y>13){e.st='circle';e.t=2}}
   e.wings.forEach((w,i)=>w.rotation.z=(i?1:-1)*Math.sin(time*(e.st==='dive'?2:7))*.5);
  }
+ // Feuer
+ if(L.fire){if(fireT>0)fireT-=dt;else fireZ-=L.fire*dt*(fireZ-P.z>18?1.7:1);
+  if(P.z>fireZ-.7){lose('Das Feuer war zu schnell! Lauf beim nächsten Mal noch schneller.');return}}
+ // Kängurus
+ if(L.roos){roosT-=dt;if(roosT<=0&&P.z>goal.z+30){roosT=.9+Math.random()*.8;roos.push({g:makeRoo(),x:(Math.random()*2-1)*6,z:P.z-40,y:0,vy:0,vz:4+Math.random()*2.5})}
+  for(const r of roos){r.vy-=G*.75*dt;r.y+=r.vy*dt;if(r.y<=0){r.y=0;r.vy=7}r.z+=r.vz*dt;r.g.position.set(r.x,r.y,r.z);r.g.rotation.y=Math.PI;
+   const d=Math.hypot(r.x-P.x,r.z-P.z);
+   if(d<1.15){if(P.y>r.y+1.4&&P.vy<0){P.vy=BOUNCE*.85;say(pick(['Boing! Danke, Känguru!','Juhuu!']));sfx('boing')}else if(P.inv<=0&&P.y<r.y+1.6&&P.y+.9>r.y){hurt(r.z,'Uff, ein Känguru!');P.vz=6}}
+   if(r.z>P.z+12){world.remove(r.g);r.dead=1}}
+  roos=roos.filter(r=>!r.dead)}
+ // Riesen-Krokodil
+ if(boss){const b=boss;b.t-=dt;const dx=P.x-b.x,dz=P.z-b.z,d=Math.hypot(dx,dz);
+  if(b.mode==='walk'){b.x+=b.dir*3.6*dt;if(Math.abs(b.x)>6){b.dir*=-1;b.x=Math.sign(b.x)*6}b.c.g.rotation.y=b.dir>0?-Math.PI/2:Math.PI/2;b.open=.25+Math.sin(time*4)*.15;
+   if(d<7&&P.inv<=0){b.mode='lunge';b.t=.8;sfx('snap');say('Hilfe! Das Riesen-Krokodil!')}}
+  else if(b.mode==='lunge'){const k=9*dt/(d||1);b.x+=dx*k;b.z+=dz*k;b.z=Math.max(goal.z+5,Math.min(goal.z+13,b.z));b.x=Math.max(-6.5,Math.min(6.5,b.x));b.c.g.rotation.y=Math.atan2(-dx,-dz);b.open=1;if(b.t<=0){b.mode='tired';b.t=2.8}}
+  else if(b.mode==='tired'){b.open=.8;b.st.rotation.y+=dt*6;if(b.t<=0){b.mode='walk'}}
+  b.st.visible=b.mode==='tired';b.c.g.position.set(b.x,0,b.z);b.c.top.rotation.x=-b.open*.6;
+  const fx=-Math.sin(b.c.g.rotation.y),fz=-Math.cos(b.c.g.rotation.y),hx=b.x+fx*2.2,hz=b.z+fz*2.2;
+  const near=Math.min(d,Math.hypot(P.x-hx,P.z-hz));
+  if(near<2.3&&P.y<1.6){if(b.mode==='tired'){const m=Math.max(d,.01);if(d<2.4){P.x=b.x+dx/m*2.4;P.z=b.z+dz/m*2.4}}else if(P.inv<=0){hurt(b.z,'Autsch! Das Riesen-Krokodil!');P.vz=9;P.vx=dx/(d||1)*4}}}
  // Kumpels
  for(const b of buddies){const d=Math.hypot(b.x-P.x,b.z-P.z);b.talk=d<5;if(d<5&&!b.on){b.on=1;b.hop=.8;P.cx=b.x*.3;P.cz=b.z-1}}
  // Ziel
@@ -424,6 +483,9 @@ function updBanner(eagleWarn){
   if(L.storm&&phase==='warn'){bt='Sandsturm kommt! Schnell hinter einen Felsen!';bc='warn'}
   else if(L.storm&&phase==='blow'){bt=sheltered?'Puh! Hier bist du geschützt.':'Der Wind ist so stark!';bc=sheltered?'safe':''}
   else if(eagleWarn){bt='Achtung, Adler! Lauf weg vom roten Kreis!';bc='warn'}
+  else if(L.fire&&fireT<=0&&fireZ-P.z<12){bt='Lauf! Das Feuer kommt!';bc='warn'}
+  else if(boss&&boss.mode==='tired'){bt='Jetzt! Das Krokodil ist müde. Lauf vorbei!';bc='safe'}
+  else if(boss&&Math.hypot(P.x-boss.x,P.z-boss.z)<16){bt='Das Riesen-Krokodil bewacht das Wasser!';bc=''}
  }
  banner.textContent=bt;banner.className=bt?'on '+bc:'';
 }
@@ -446,11 +508,15 @@ function render(dt){
  pShadow.position.set(P.x,.03+(groundAt(P.x,P.z,P.y)),P.z);pShadow.scale.set(.7/(1+P.y*.2),1.1/(1+P.y*.2),1);
  for(const b of buddies){const hop=b.hop>0?Math.abs(Math.sin(b.hop*9))*.6:0;b.d.g.position.y=hop;b.d.g.rotation.y=Math.atan2(-(P.x-b.x),-(P.z-b.z));animDingo(b.d,time,false,hop>.1)}
  placeCam(mode==='play'||mode==='drink'?Math.min(1,dt*6):1);
+ lamp.position.set(P.x,P.y+2.2,P.z+.5);
+ if(fireG){fireG.position.z=fireZ;fireG.children.forEach((f,k)=>{if(f.userData.b)f.scale.y=f.userData.b*(1+.25*Math.sin(time*9+k*1.7))})}
+ if(flies){flies.position.x=Math.sin(time*.7)*.4;flies.position.y=Math.sin(time*1.1)*.2}
  // Sturm
  const th=TH[L.theme];
  scene.fog.near=30-storm*26;scene.fog.far=110-storm*92;
  scene.fog.color.setHex(th.fog).lerp(new THREE.Color(th.sand),storm);
  scene.background.setHex(th.sky).lerp(new THREE.Color(th.sand),storm*.9);
+ if(L.fire){const k=Math.max(0,1-(fireZ-P.z)/16);scene.background.lerp(new THREE.Color(0xd0301a),k*.6);scene.fog.color.lerp(new THREE.Color(0xd0301a),k*.5)}
  sandPts.material.opacity=Math.min(.9,storm*1.2);
  if(storm>.02){const a=sandPts.geometry.attributes.position;for(let k=0;k<a.count;k++){let z=a.getZ(k)+dt*(14+storm*18);if(z>14)z-=40;a.setZ(k,z);a.setX(k,a.getX(k)+Math.sin(time*3+k)*dt*.6)}a.needsUpdate=true}
  sandPts.position.set(P.x,0,P.z);
@@ -464,6 +530,7 @@ function render(dt){
  if(say1&&(mode==='play'||mode==='drink'))showB(bub1,P.x,P.y+2.1,P.z,say1.t);else bub1.style.display='none';
  tb.style.width=Math.max(0,thirst)+'%';bar.classList.toggle('low',thirst<25);
  dc.textContent=drops+' / '+total+' Tropfen';
+ const pf=$('pf');pf.style.display=L.fire?'block':'none';if(L.fire)pf.style.left=Math.max(0,Math.min(100,(2-fireZ)/(2-goal.z)*100))+'%';
  pk.style.left=Math.max(0,Math.min(100,(2-P.z)/(2-goal.z)*100))+'%';
 }
 
