@@ -1,0 +1,880 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Michis Werkstatt</title>
+<meta name="claude:search" content="Ein kleines Werkstatt-Spiel im Browser: Man steuert den Mechaniker frei durch seine Garage, schaut sich das Motorrad des Kunden an, holt die passenden Ersatzteile aus dem Teileschrank und baut sie ein. Danach fährt er das Motorrad zum Besitzer. Verbrauchte Teile kauft man im Teile-Laden nach. Manchmal bringt eine Oma eine Kaffeemaschine, einen Geschirrspüler oder eine Weihnachtskrippe. Manchmal schreit das Baby nach einer frischen Windel, und manchmal stolpert Michi in Eishockey-Ausrüstung herum. Gezeichnete Garage mit Motorrad und Teileschrank, daneben ein Wohnhaus mit Mutter und Baby, Tagesuhr, Kasse und Sternen. Steuerung mit Pfeiltasten oder Knöpfen am Handy. Reparatur-Spiel, Mechaniker-Spiel für Kinder.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Barlow:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#e7e2d9,#1f1d1b);--ink:light-dark(#1b1a18,#f1ece4);--panel:light-dark(#fffdf8,#2b2825);--line:light-dark(#cfc7ba,#45403a);--blue:#1d4fa3;--blue2:#163d7f;--red:#d0302a;--wall:light-dark(#d9d2c5,#3a3631);--wall2:light-dark(#cbc3b4,#322e2a);--floor:light-dark(#9a958c,#4a4641);--floor2:light-dark(#8a857c,#403c37);--soft:light-dark(#5b564f,#b9b1a5)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+header{background:var(--blue);color:#fff;padding:12px max(16px,3vw);display:flex;flex-wrap:wrap;align-items:center;gap:10px 24px}
+h1{font:400 clamp(26px,4vw,40px)/1.05 "Alfa Slab One",Georgia,serif;margin:0;flex:1 1 auto}
+.stats{display:flex;flex-wrap:wrap;gap:8px}
+.st{background:var(--blue2);border-radius:8px;padding:4px 12px;font-weight:700;font-size:17px;white-space:nowrap}
+.st small{display:block;font-weight:400;font-size:13px;opacity:.85}
+main{max-width:1240px;margin:0 auto;padding:16px max(16px,3vw) 32px;display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:20px;align-items:start}
+@media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}}
+.stage{background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.cust{display:flex;gap:12px;align-items:flex-start;padding:12px 16px;border-bottom:1px solid var(--line)}
+.ava{flex:none;width:48px;height:48px;border-radius:50%;display:grid;place-items:center;font:400 21px "Alfa Slab One",serif;color:#fff}
+.bub b{font-size:17px}
+.bub .veh{color:var(--soft);font-size:15px}
+.bub q{display:block;font-size:19px;font-weight:600;margin-top:2px}
+.scene{position:relative;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+svg{display:block;width:100%;height:auto}
+#scene{cursor:pointer}
+.lbl{font:600 15px Barlow,sans-serif;fill:#1b1a18;pointer-events:none}
+.say{position:absolute;transform:translate(-50%,-100%);background:#fff;color:#1b1a18;border:2px solid #1b1a18;border-radius:12px;padding:4px 10px;font-weight:700;font-size:15px;max-width:240px;text-align:center;pointer-events:none;white-space:normal}
+.say::after{content:"";position:absolute;left:50%;bottom:-9px;margin-left:-7px;border:7px solid transparent;border-top-color:#1b1a18;border-bottom:0}
+.say[hidden]{display:none}
+.scream{position:absolute;transform:translate(-50%,-100%);background:#ffe14d;border:3px solid #d0302a;color:#d0302a;font:400 clamp(16px,3vw,24px) "Alfa Slab One",serif;padding:2px 12px;border-radius:14px;pointer-events:none;white-space:nowrap}
+.scream[hidden]{display:none}
+.ctrl{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;border-top:1px solid var(--line);flex-wrap:wrap}
+.pad{display:grid;grid-template-columns:repeat(3,58px);grid-template-rows:repeat(2,58px);gap:6px}
+.pad button{border-radius:50%;padding:0;width:58px;height:58px;background:light-dark(#e9e4da,#3a3631);border:3px solid var(--blue);touch-action:none}
+.pad button svg{width:26px;height:26px;margin:auto}
+.pad .u{grid-column:2;grid-row:1}.pad .l{grid-column:1;grid-row:2}.pad .d{grid-column:2;grid-row:2}.pad .r{grid-column:3;grid-row:2}
+.pad button.on{background:var(--blue)}
+@media(hover:hover) and (pointer:fine){.pad{display:none}}
+@media(pointer:coarse){.keys{display:none}}
+button{font:700 17px Barlow,sans-serif;min-height:44px;border-radius:10px;border:2px solid var(--blue);background:transparent;color:var(--ink);padding:8px 14px;cursor:pointer}
+button:focus-visible{outline:3px solid #ffc21a;outline-offset:2px}
+#act{background:var(--red);border-color:var(--red);color:#fff;min-height:64px;min-width:180px;flex:1 1 200px;max-width:340px;font-size:19px;border-radius:32px}
+#act:disabled{opacity:.5;cursor:default}
+.keys{color:var(--soft);font-size:15px;margin:0}
+.side{display:flex;flex-direction:column;gap:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.card h2{font:400 18px/1.1 "Alfa Slab One",serif;margin:0 0 10px}
+.card ol{margin:0;padding-left:20px}
+.card li{margin:4px 0}
+.log{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;max-height:230px;overflow:auto}
+.log li{font-size:15px;padding:6px 10px;border-radius:8px;background:light-dark(#f1ece3,#36322e)}
+.log li:first-child{background:light-dark(#fff1c2,#4a4020);font-weight:600}
+.ov{position:fixed;inset:0;background:rgba(20,18,16,.6);display:grid;place-items:center;padding:16px;z-index:5}
+.ov[hidden]{display:none}
+.box{background:var(--panel);color:var(--ink);border-radius:16px;max-width:520px;width:100%;padding:24px;border-top:10px solid var(--blue);max-height:100%;overflow:auto}
+.box h2{font:400 clamp(26px,4vw,34px)/1.05 "Alfa Slab One",serif;margin:0 0 12px}
+.box ol{padding-left:22px;margin:8px 0 16px}
+.box .row{display:flex;justify-content:space-between;border-bottom:1px solid var(--line);padding:6px 0;font-size:17px}
+.box .row b{font-size:20px}
+.box .go{background:var(--red);border-color:var(--red);color:#fff;width:100%;margin-top:14px;min-height:56px;font-size:19px}
+.need{fill:none;stroke:#2fbf4a;stroke-width:6}
+.bad{fill:none;stroke:#e0302a;stroke-width:6}
+@media(prefers-reduced-motion:no-preference){.need,.bad{animation:pulse 1s ease-in-out infinite alternate}@keyframes pulse{from{stroke-opacity:1}to{stroke-opacity:.35}}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Michis Werkstatt</h1>
+  <div class="stats">
+    <div class="st"><small>Tag</small><span id="sDay">1</span></div>
+    <div class="st"><small>Uhrzeit</small><span id="sTime">08:00</span></div>
+    <div class="st"><small>Kasse</small><span id="sMoney">0 €</span></div>
+    <div class="st"><small>Sterne</small><span id="sStars">0</span></div>
+  </div>
+</header>
+<main>
+  <section class="stage">
+    <div class="cust">
+      <div class="ava" id="cAva">?</div>
+      <div class="bub">
+        <b id="cName">Noch kein Kunde</b> <span class="veh" id="cVeh"></span>
+        <q id="cSym">…</q>
+      </div>
+    </div>
+    <div class="scene" id="sceneBox">
+    <svg id="scene" viewBox="0 0 800 470" role="img" aria-label="Werkstatt mit Motorrad, Teileschrank und Michi">
+      <defs>
+        <linearGradient id="gWall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--wall)"/><stop offset="1" style="stop-color:var(--wall2)"/></linearGradient>
+        <linearGradient id="gFloor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--floor)"/><stop offset="1" style="stop-color:var(--floor2)"/></linearGradient>
+        <linearGradient id="gChrome" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f2f4f5"/><stop offset="1" stop-color="#8d969c"/></linearGradient>
+        <linearGradient id="gTank" x1="0" y1="0" x2="0" y2="1"><stop offset="0" id="tank1" stop-color="#e3463a"/><stop offset="1" id="tank2" stop-color="#9c1f18"/></linearGradient>
+        <linearGradient id="gCab" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#d63a30"/><stop offset="1" stop-color="#a8231c"/></linearGradient>
+        <pattern id="pfau" width="18" height="22" patternUnits="userSpaceOnUse"><rect width="18" height="22" fill="#0f5e6e"/><ellipse cx="9" cy="11" rx="6" ry="8" fill="#2fa36b"/><ellipse cx="9" cy="12" rx="4" ry="5" fill="#e8b31c"/><ellipse cx="9" cy="12.5" rx="2.6" ry="3.2" fill="#1d4fa3"/><circle cx="9" cy="13" r="1.4" fill="#0b1f4b"/><path d="M9 3 V0 M9 22 V19" stroke="#2fa36b" stroke-width="1.5"/></pattern>
+        <pattern id="peg" width="22" height="22" patternUnits="userSpaceOnUse"><rect width="22" height="22" fill="#b98c5a"/><circle cx="11" cy="11" r="2.2" fill="#7a5532"/></pattern>
+      </defs>
+      <g id="roomW">
+      <rect width="800" height="330" fill="url(#gWall)"/>
+      <rect y="300" width="800" height="30" fill="#2b5aa8"/>
+      <rect y="300" width="800" height="5" fill="#1d4fa3"/>
+      <rect y="330" width="800" height="140" fill="url(#gFloor)"/>
+      <rect x="20" y="30" width="210" height="120" rx="4" fill="url(#peg)"/>
+      <g fill="#3d4246">
+        <path d="M48 46h10v70h-10z M40 38h26l-4 14h-18z"/>
+        <path d="M83 44l8 0 3 76-14 0z"/><rect x="76" y="38" width="22" height="12" rx="3" fill="#c9302a"/>
+        <path d="M118 42h8v58h-8z"/><circle cx="122" cy="110" r="12" fill="none" stroke="#3d4246" stroke-width="7"/>
+        <path d="M150 40h22l-3 14h-6v66h-4v-66h-6z"/>
+        <rect x="186" y="42" width="34" height="16" rx="4" fill="#c9302a"/><rect x="199" y="58" width="8" height="56"/>
+      </g>
+      <rect x="270" y="34" width="230" height="62" rx="6" fill="#1d4fa3"/>
+      <rect x="276" y="40" width="218" height="50" rx="4" fill="none" stroke="#fff" stroke-width="2"/>
+      <text x="385" y="75" text-anchor="middle" font-family="Alfa Slab One,Georgia,serif" font-size="26" fill="#fff">MICHI</text>
+      <ellipse cx="140" cy="458" rx="60" ry="8" fill="#000" opacity=".12"/>
+      <g id="doorW" style="cursor:pointer">
+        <rect x="6" y="168" width="70" height="168" rx="4" fill="#6b5a45"/>
+        <rect x="13" y="176" width="56" height="152" rx="3" fill="#8a7458"/>
+        <circle cx="61" cy="258" r="5" fill="#e8b31c"/>
+        <rect x="4" y="160" width="74" height="22" rx="4" fill="#1d4fa3"/>
+        <text x="41" y="176" text-anchor="middle" font-family="Barlow,sans-serif" font-weight="700" font-size="14" fill="#fff">← Haus</text>
+      </g>
+      <g id="toR" style="cursor:pointer">
+        <rect x="690" y="22" width="104" height="26" rx="4" fill="#1d4fa3"/>
+        <text x="742" y="41" text-anchor="middle" font-family="Barlow,sans-serif" font-weight="700" font-size="15" fill="#fff">Straße →</text>
+      </g>
+      <!-- Teileschrank -->
+      <g id="cab">
+        <rect x="574" y="380" width="12" height="20" fill="#5a1410"/><rect x="774" y="380" width="12" height="20" fill="#5a1410"/>
+        <rect x="562" y="56" width="236" height="330" rx="6" fill="url(#gCab)"/>
+        <rect x="562" y="56" width="236" height="10" rx="5" fill="#e8584e"/>
+        <rect x="600" y="70" width="160" height="22" rx="4" fill="#f4efe6"/>
+        <text x="680" y="87" text-anchor="middle" font-family="Barlow,sans-serif" font-weight="700" font-size="16" fill="#1b1a18">Teileschrank</text>
+        <g id="cells"></g>
+      </g>
+            <!-- bike -->
+      <g id="bike" transform="translate(30,140) scale(.75)">
+        <ellipse cx="325" cy="352" rx="270" ry="13" fill="#000" opacity=".22"/>
+        <!-- stand -->
+        <path d="M300 300 L280 350 M360 300 L380 350 M280 350 H380" stroke="#c9302a" stroke-width="9" stroke-linecap="round" fill="none"/>
+        <!-- rear wheel (not a part) -->
+        <g>
+          <circle cx="150" cy="270" r="78" fill="none" stroke="#1b1b1b" stroke-width="18"/>
+          <circle cx="150" cy="270" r="66" fill="none" stroke="url(#gChrome)" stroke-width="5"/>
+          <g stroke="#9aa3a8" stroke-width="2"><path d="M150 206V334M86 270H214M105 225L195 315M195 225L105 315"/></g>
+          <circle cx="150" cy="270" r="11" fill="#5c646a"/>
+        </g>
+        <!-- swingarm -->
+        <path d="M150 270 L325 245" stroke="#3b4146" stroke-width="12" stroke-linecap="round"/>
+        <!-- chain -->
+        <g data-p="kette">
+          <circle cx="150" cy="270" r="24" fill="#6b7075" stroke="#3b3f43" stroke-width="3"/>
+          <circle cx="330" cy="258" r="13" fill="#6b7075" stroke="#3b3f43" stroke-width="3"/>
+          <path d="M150 246 L330 245 M150 294 L330 271" stroke="#2b2e31" stroke-width="6" stroke-dasharray="5 3"/>
+        </g>
+        <!-- exhaust -->
+        <g data-p="auspuff">
+          <path d="M372 252 Q350 305 270 305 L150 300" stroke="url(#gChrome)" stroke-width="13" fill="none" stroke-linecap="round"/>
+          <path d="M70 280 Q60 300 82 306 L190 310 Q206 300 196 288 Z" fill="url(#gChrome)" stroke="#7c858b" stroke-width="2"/>
+          <ellipse cx="72" cy="294" rx="6" ry="12" fill="#3a3a3a"/>
+        </g>
+        <!-- frame -->
+        <path d="M468 112 L330 152 L230 140 M468 118 L392 232 L325 245 M330 152 L300 245 M230 140 L150 270" stroke="#2f3438" stroke-width="10" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+        <!-- engine -->
+        <rect x="272" y="196" width="118" height="74" rx="12" fill="#4b5258"/>
+        <rect x="272" y="196" width="118" height="10" rx="5" fill="#6a737a"/>
+        <circle cx="300" cy="245" r="15" fill="#3a4045" stroke="#7d868c" stroke-width="3"/>
+        <!-- cylinder -->
+        <rect x="318" y="158" width="56" height="42" rx="6" fill="#5c646a"/>
+        <g stroke="#848d93" stroke-width="3"><path d="M318 168H374M318 178H374M318 188H374"/></g>
+        <!-- spark plug -->
+        <g data-p="zuendkerze">
+          <rect x="374" y="172" width="22" height="13" rx="3" fill="#f2efe8" stroke="#a7a39a" stroke-width="1.5"/>
+          <rect x="394" y="169" width="10" height="19" rx="2" fill="#2a2a2a"/>
+          <path d="M404 178 Q430 178 440 200" stroke="#1d1d1d" stroke-width="4" fill="none"/>
+        </g>
+        <!-- carb -->
+        <g data-p="vergaser">
+          <rect x="282" y="168" width="34" height="30" rx="5" fill="#b8925a"/>
+          <rect x="282" y="168" width="34" height="7" rx="3" fill="#d4b07a"/>
+          <rect x="292" y="198" width="14" height="8" fill="#8f6f40"/>
+        </g>
+        <!-- air filter -->
+        <g data-p="luftfilter">
+          <circle cx="252" cy="186" r="21" fill="#26292c"/>
+          <circle cx="252" cy="186" r="14" fill="none" stroke="#555c61" stroke-width="3" stroke-dasharray="3 3"/>
+          <rect x="270" y="180" width="14" height="10" fill="#26292c"/>
+        </g>
+        <!-- battery -->
+        <g data-p="batterie">
+          <rect x="196" y="148" width="52" height="34" rx="3" fill="#2d2d2d"/>
+          <rect x="196" y="148" width="52" height="7" fill="#4a4a4a"/>
+          <rect x="202" y="142" width="9" height="7" fill="#d0302a"/><rect x="233" y="142" width="9" height="7" fill="#222"/>
+          <rect x="204" y="163" width="36" height="9" rx="2" fill="#e8b31c"/>
+        </g>
+        <!-- rear fender + seat + tank -->
+        <path d="M70 250 Q100 180 196 186" stroke="url(#gTank)" stroke-width="9" fill="none" stroke-linecap="round"/>
+        <path d="M188 142 Q192 120 250 122 L338 128 Q350 140 334 150 L196 152 Z" fill="#2a2522"/>
+        <path d="M200 132 Q240 124 330 131" stroke="#4a423d" stroke-width="3" fill="none"/>
+        <path d="M330 152 Q336 102 410 100 Q468 102 474 128 L456 156 Z" fill="url(#gTank)"/>
+        <path d="M350 122 Q372 108 420 108" stroke="#fff" stroke-width="5" opacity=".45" fill="none" stroke-linecap="round"/>
+        <!-- front fork & bars -->
+        <path d="M466 110 L497 270 M478 108 L507 268" stroke="url(#gChrome)" stroke-width="8" stroke-linecap="round"/>
+        <path d="M462 112 L455 92 M432 86 L488 90" stroke="#1d1d1d" stroke-width="7" stroke-linecap="round"/>
+        <rect x="426" y="80" width="16" height="12" rx="4" fill="#1d1d1d"/>
+        <!-- headlight -->
+        <g data-p="licht">
+          <path d="M496 112 Q530 104 540 136 Q530 166 496 160 Z" fill="#3a3f43"/>
+          <ellipse cx="530" cy="136" rx="9" ry="22" fill="#f6efc9" stroke="url(#gChrome)" stroke-width="4"/>
+        </g>
+        <!-- front wheel -->
+        <g data-p="reifen">
+          <circle cx="500" cy="270" r="78" fill="none" stroke="#1b1b1b" stroke-width="18"/>
+          <circle cx="500" cy="270" r="88" fill="none" stroke="#2e2e2e" stroke-width="2" stroke-dasharray="6 6"/>
+          <circle cx="500" cy="270" r="66" fill="none" stroke="url(#gChrome)" stroke-width="5"/>
+          <g stroke="#9aa3a8" stroke-width="2"><path d="M500 206V234M500 306V334M436 270H464M536 270H564"/></g>
+        </g>
+        <!-- brake disc -->
+        <g data-p="bremse">
+          <circle cx="500" cy="270" r="30" fill="#b9c0c4" stroke="#7d868c" stroke-width="3"/>
+          <g fill="#8d969c"><circle cx="500" cy="252" r="3"/><circle cx="518" cy="270" r="3"/><circle cx="500" cy="288" r="3"/><circle cx="482" cy="270" r="3"/></g>
+          <circle cx="500" cy="270" r="9" fill="#5c646a"/>
+          <rect x="474" y="232" width="22" height="20" rx="5" fill="#c9302a" transform="rotate(-25 485 242)"/>
+        </g>
+        <path d="M448 232 Q500 176 566 222" stroke="url(#gTank)" stroke-width="8" fill="none" stroke-linecap="round"/>
+
+        <g id="marks"></g>
+      </g>
+      <g id="ilseItem" style="display:none">
+        <g data-i="0">
+          <rect x="150" y="320" width="240" height="14" rx="3" fill="#8a5a33"/><rect x="160" y="334" width="12" height="70" fill="#6b4a2e"/><rect x="368" y="334" width="12" height="70" fill="#6b4a2e"/>
+          <rect x="220" y="200" width="100" height="120" rx="10" fill="#2b2b2b"/><rect x="220" y="200" width="100" height="22" rx="8" fill="#4a4a4a"/>
+          <rect x="300" y="210" width="34" height="90" rx="6" fill="#9fd3f0" opacity=".8"/>
+          <rect x="240" y="236" width="50" height="22" rx="4" fill="#c9ced1"/><circle cx="252" cy="247" r="4" fill="#e3463a"/><circle cx="268" cy="247" r="4" fill="#2fbf4a"/>
+          <rect x="255" y="262" width="20" height="14" fill="#8d969c"/><rect x="246" y="292" width="34" height="28" rx="4" fill="#fff"/><path d="M280 298 q10 0 10 8 q0 8 -10 8" stroke="#fff" stroke-width="4" fill="none"/>
+          <g fill="#fff" opacity=".8"><circle cx="262" cy="190" r="9"/><circle cx="274" cy="176" r="11"/><circle cx="262" cy="160" r="8"/></g>
+          <text class="lbl" x="270" y="150" text-anchor="middle">Kaffeemaschine</text>
+        </g>
+        <g data-i="1">
+          <rect x="170" y="230" width="190" height="170" rx="6" fill="#e9ecee" stroke="#a7b0b6" stroke-width="3"/>
+          <rect x="170" y="230" width="190" height="34" rx="6" fill="#c9ced1"/>
+          <circle cx="200" cy="247" r="7" fill="#5c646a"/><rect x="290" y="241" width="50" height="12" rx="3" fill="#2b2b2b"/><text x="315" y="251" text-anchor="middle" font-family="Barlow,sans-serif" font-size="11" fill="#2fbf4a">E-24</text>
+          <rect x="220" y="276" width="90" height="10" rx="5" fill="#8d969c"/>
+          <ellipse cx="265" cy="410" rx="120" ry="12" fill="#6fc3ff" opacity=".7"/>
+          <text class="lbl" x="265" y="220" text-anchor="middle">Geschirrspüler</text>
+        </g>
+        <g data-i="2">
+          <rect x="140" y="380" width="260" height="20" rx="3" fill="#8a5a33"/>
+          <path d="M150 250 L270 190 L390 250 Z" fill="#6b4a2e"/><path d="M160 250 H380 V380 H160Z" fill="#a5703f"/>
+          <path d="M175 260 H365 V380 H175Z" fill="#7a5232"/>
+          <path d="M270 140 l7 18 19 1 -15 12 5 19 -16 -11 -16 11 5 -19 -15 -12 19 -1z" fill="#ffd84a"/>
+          <path d="M235 345 h70 l-8 22 h-54 z" fill="#c99a5a"/><path d="M240 345 q30 -14 60 0" stroke="#e8c35f" stroke-width="5" fill="none"/>
+          <rect x="190" y="300" width="22" height="66" rx="10" fill="#2f6fb4"/><circle cx="201" cy="292" r="10" fill="#ecc19c"/>
+          <rect x="328" y="300" width="22" height="66" rx="10" fill="#8a5a33"/><circle cx="339" cy="292" r="10" fill="#ecc19c"/>
+          <ellipse cx="370" cy="372" rx="22" ry="11" fill="#6b4423" transform="rotate(-70 370 372)"/>
+          <text class="lbl" x="270" y="125" text-anchor="middle">Weihnachtskrippe</text>
+        </g>
+        <rect x="150" y="160" width="250" height="10" rx="5" fill="#f4efe6" stroke="#1b1a18" stroke-width="1"/>
+        <rect id="ilseBar" x="150" y="160" width="0" height="10" rx="5" fill="#2fbf4a"/>
+      </g>
+      <rect id="bikeHit" x="40" y="180" width="450" height="225" fill="transparent"/>
+      <!-- Michi -->
+      </g>
+      <!-- Haus -->
+      <g id="roomH" style="display:none">
+        <rect width="800" height="330" fill="#f2d9a2"/>
+        <g stroke="#e6c98c" stroke-width="3"><path d="M40 0V330M120 0V330M200 0V330M280 0V330M360 0V330M440 0V330M520 0V330M600 0V330M680 0V330M760 0V330"/></g>
+        <rect y="318" width="800" height="12" fill="#fff6e4"/>
+        <rect y="330" width="800" height="140" fill="#b47a46"/>
+        <g stroke="#9a6536" stroke-width="2"><path d="M0 365H800M0 405H800M0 445H800M120 330V365M330 365V405M520 330V365M610 405V445M200 405V445M440 445V470"/></g>
+        <rect x="70" y="50" width="160" height="130" rx="4" fill="#fff"/>
+        <rect x="80" y="60" width="140" height="110" fill="#a9d4ee"/>
+        <path d="M80 140 Q130 118 170 132 T220 126 V170 H80Z" fill="#7fbf6a"/>
+        <rect x="147" y="60" width="6" height="110" fill="#fff"/><rect x="80" y="112" width="140" height="6" fill="#fff"/>
+        <path d="M58 44 H112 Q96 110 112 190 H58Z" fill="#d9534f"/><path d="M188 44 H242 V190 H188 Q204 110 188 44Z" fill="#d9534f"/>
+        <rect x="50" y="38" width="200" height="8" rx="4" fill="#8a5a33"/>
+        <rect x="300" y="70" width="90" height="70" rx="3" fill="#8a5a33"/><rect x="308" y="78" width="74" height="54" fill="#cfe7f3"/>
+        <circle cx="345" cy="108" r="12" fill="#e3463a"/><circle cx="330" cy="112" r="8" fill="none" stroke="#2e2e2e" stroke-width="3"/><circle cx="362" cy="112" r="8" fill="none" stroke="#2e2e2e" stroke-width="3"/>
+        <rect x="40" y="250" width="220" height="70" rx="18" fill="#3f7fb0"/>
+        <rect x="52" y="222" width="196" height="50" rx="16" fill="#4f93c8"/>
+        <rect x="30" y="250" width="34" height="74" rx="14" fill="#356d99"/><rect x="236" y="250" width="34" height="74" rx="14" fill="#356d99"/>
+        <rect x="48" y="320" width="10" height="18" fill="#5a3a1e"/><rect x="242" y="320" width="10" height="18" fill="#5a3a1e"/>
+        <g id="doorH" style="cursor:pointer">
+          <rect x="716" y="150" width="78" height="190" rx="4" fill="#8a5a33"/>
+          <rect x="724" y="160" width="62" height="172" rx="3" fill="#a5703f"/>
+          <circle cx="732" cy="250" r="5" fill="#e8b31c"/>
+          <rect x="694" y="120" width="102" height="24" rx="4" fill="#1d4fa3"/>
+          <text x="745" y="137" text-anchor="middle" font-family="Barlow,sans-serif" font-weight="700" font-size="15" fill="#fff">Werkstatt →</text>
+        </g>
+        <g id="anton" style="cursor:pointer">
+          <ellipse cx="540" cy="420" rx="80" ry="9" fill="#000" opacity=".15"/>
+          <rect x="462" y="300" width="156" height="12" rx="5" fill="#f4efe6"/>
+          <g fill="#f4efe6"><rect x="462" y="300" width="10" height="120" rx="4"/><rect x="608" y="300" width="10" height="120" rx="4"/></g>
+          <rect x="472" y="350" width="136" height="38" rx="6" fill="#ffffff"/>
+          <circle cx="508" cy="350" r="19" fill="#f1c9a5"/>
+          <path d="M498 334 Q506 326 512 334" stroke="#c99a5a" stroke-width="3" fill="none"/>
+          <circle cx="502" cy="350" r="2" fill="#2a1d14"/><circle cx="514" cy="350" r="2" fill="#2a1d14"/>
+          <path id="antonMouth" d="M503 358 Q508 362 513 358" stroke="#b5484a" stroke-width="2" fill="none" stroke-linecap="round"/>
+          <circle cx="498" cy="356" r="3" fill="#f39a9a" opacity=".6"/><circle cx="518" cy="356" r="3" fill="#f39a9a" opacity=".6"/>
+          <path d="M520 342 Q560 330 604 342 V384 H520Z" fill="#8fc3ea"/>
+          <g fill="#fff" opacity=".7"><circle cx="545" cy="355" r="3"/><circle cx="570" cy="365" r="3"/><circle cx="590" cy="350" r="3"/><circle cx="560" cy="375" r="3"/></g>
+          <g stroke="#f4efe6" stroke-width="6"><path d="M482 312V388M500 312V342M520 312V342M540 312V342M560 312V342M580 312V342M598 312V388"/></g>
+          <rect x="462" y="384" width="156" height="12" rx="5" fill="#f4efe6"/>
+          <g id="antonCry" style="display:none">
+            <ellipse cx="508" cy="361" rx="7" ry="6" fill="#7a2d2d"/>
+            <path d="M500 352 Q497 362 499 368 M516 352 Q519 362 517 368" stroke="#6fc3ff" stroke-width="3" fill="none" stroke-linecap="round"/>
+          </g>
+          <text class="lbl" x="540" y="292" text-anchor="middle">Anton</text>
+        </g>
+        <g id="camilla" style="cursor:pointer" transform="translate(290,450) scale(.7)">
+          <ellipse cx="0" cy="2" rx="50" ry="8" fill="#000" opacity=".2"/>
+          <g transform="translate(-736,-458)">
+            <path d="M710 330 L706 444 H730 L736 352 L742 444 H766 L762 330 Z" fill="url(#pfau)"/>
+            <path d="M700 444 H732 V452 Q732 458 726 458 H698 Q692 458 694 452Z" fill="#2b2b2b"/>
+            <path d="M740 444 H772 Q778 446 780 452 Q780 458 774 458 H746 Q740 458 740 452Z" fill="#2b2b2b"/>
+            <path d="M706 270 Q694 300 698 330" stroke="#ecc19c" stroke-width="12" fill="none" stroke-linecap="round"/>
+            <path d="M766 270 Q778 300 774 330" stroke="#ecc19c" stroke-width="12" fill="none" stroke-linecap="round"/>
+            <circle cx="698" cy="334" r="7" fill="#ecc19c"/><circle cx="774" cy="334" r="7" fill="#ecc19c"/>
+            <path d="M714 256 Q736 250 758 256 L772 284 L762 290 L764 336 H708 L710 290 L700 284 Z" fill="#1e1e1e"/>
+            <path d="M726 256 Q736 268 746 256" stroke="#444" stroke-width="3" fill="none"/>
+            <rect x="730" y="242" width="12" height="14" fill="#e3b591"/>
+            <ellipse cx="736" cy="226" rx="20" ry="23" fill="#ecc19c"/>
+            <path d="M713 232 Q708 200 736 197 Q766 198 760 232 Q758 212 744 208 Q740 218 722 216 Q716 222 713 232Z" fill="#4a2e1a"/>
+            <circle cx="728" cy="227" r="2.4" fill="#2a1d14"/><circle cx="744" cy="227" r="2.4" fill="#2a1d14"/>
+            <path d="M724 224 L722 221 M748 224 L750 221" stroke="#2a1d14" stroke-width="1.5"/>
+            <circle cx="721" cy="235" r="3.5" fill="#f2a0a0" opacity=".6"/><circle cx="751" cy="235" r="3.5" fill="#f2a0a0" opacity=".6"/>
+            <path d="M729 239 Q736 245 743 239" stroke="#b5484a" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+            <circle cx="716" cy="234" r="2" fill="#e8b31c"/><circle cx="756" cy="234" r="2" fill="#e8b31c"/>
+          </g>
+          <text class="lbl" x="0" y="-285" text-anchor="middle" style="font-size:21px">Camilla</text>
+        </g>
+        <g id="fx"></g>
+      </g>
+      <!-- Straße -->
+      <g id="roomR" style="display:none">
+        <rect width="800" height="330" fill="#9fd3f0"/>
+        <circle cx="90" cy="70" r="34" fill="#ffd84a"/>
+        <path d="M0 250 Q120 190 260 230 T540 215 T800 225 V330 H0Z" fill="#8cc47a"/>
+        <path d="M0 280 Q180 245 380 270 T800 262 V330 H0Z" fill="#74b065"/>
+        <g id="houses"></g>
+        <rect y="318" width="800" height="30" fill="#cfc8bb"/>
+        <rect y="346" width="800" height="124" fill="#55595e"/>
+        <path d="M0 408 H800" stroke="#f4efe6" stroke-width="5" stroke-dasharray="30 24"/>
+        <rect y="346" width="800" height="4" fill="#8b8e92"/>
+        <g id="toW" style="cursor:pointer">
+          <rect x="6" y="250" width="8" height="72" fill="#6b6b6b"/>
+          <rect x="0" y="238" width="118" height="26" rx="4" fill="#1d4fa3"/>
+          <text x="59" y="257" text-anchor="middle" font-family="Barlow,sans-serif" font-weight="700" font-size="15" fill="#fff">← Werkstatt</text>
+        </g>
+        <g id="owner" style="cursor:pointer"></g>
+      </g>
+      <ellipse id="miShadow" cx="300" cy="440" rx="38" ry="7" fill="#000" opacity=".22"/>
+      <g id="mi" transform="translate(300,440)">
+        <g id="miBody">
+                <!-- Michi -->
+      <g id="michiArt" transform="translate(-736,-458)">
+        <!-- legs: jeans -->
+        <path d="M708 330 L704 444 H730 L736 352 L742 444 H768 L764 330 Z" fill="#3e5f8f"/>
+        <path d="M736 352 L736 440" stroke="#2c4870" stroke-width="2"/>
+        <path d="M712 340 L710 440 M760 340 L762 440" stroke="#5878a6" stroke-width="2" opacity=".6"/>
+        <rect x="706" y="326" width="60" height="9" fill="#2c4870"/>
+        <rect x="732" y="326" width="8" height="9" fill="#c9a33a"/>
+        <!-- Waldviertler shoes -->
+        <path d="M700 442 H732 V452 Q732 460 724 460 H694 Q688 460 690 452 Q692 444 700 442Z" fill="#7a4a24"/>
+        <path d="M740 442 H772 Q780 444 782 452 Q784 460 778 460 H748 Q740 460 740 452Z" fill="#7a4a24"/>
+        <path d="M690 456 H732 M740 456 H782" stroke="#3b2414" stroke-width="4"/>
+        <path d="M704 446 L722 446 M750 446 L768 446" stroke="#b5833f" stroke-width="2" stroke-dasharray="3 2"/>
+        <!-- arms -->
+        <path d="M704 270 Q690 300 692 330" stroke="#e2b48e" stroke-width="13" fill="none" stroke-linecap="round"/>
+        <path d="M768 270 Q782 300 778 330" stroke="#e2b48e" stroke-width="13" fill="none" stroke-linecap="round"/>
+        <circle cx="692" cy="334" r="8" fill="#e2b48e"/>
+        <circle cx="778" cy="334" r="8" fill="#e2b48e"/>
+        <!-- wrench in hand -->
+        <path d="M690 330 L674 296" stroke="#8d969c" stroke-width="6" stroke-linecap="round"/>
+        <path d="M678 290 a8 8 0 1 0 -10 8" stroke="#8d969c" stroke-width="5" fill="none"/>
+        <!-- green t-shirt -->
+        <path d="M712 256 Q736 250 760 256 L776 286 L764 292 L764 332 H708 V292 L696 286 Z" fill="#3f8f3a"/>
+        <path d="M708 300 V332 H764 V300" fill="#357a31" opacity=".6"/>
+        <path d="M726 256 Q736 266 746 256" stroke="#2f6e2b" stroke-width="3" fill="none"/>
+        <!-- head -->
+        <rect x="729" y="242" width="14" height="14" fill="#d9a882"/>
+        <ellipse cx="736" cy="226" rx="21" ry="24" fill="#e2b48e"/>
+        <ellipse cx="715" cy="228" rx="4" ry="6" fill="#d9a882"/><ellipse cx="757" cy="228" rx="4" ry="6" fill="#d9a882"/>
+        <!-- stubble -->
+        <path d="M716 230 Q718 252 736 251 Q754 252 756 230 Q750 242 736 241 Q722 242 716 230Z" fill="#6b4a2e" opacity=".45"/>
+        <g fill="#5a3b22" opacity=".55"><circle cx="726" cy="246" r="1"/><circle cx="731" cy="248" r="1"/><circle cx="741" cy="248" r="1"/><circle cx="746" cy="246" r="1"/><circle cx="736" cy="249" r="1"/><circle cx="721" cy="241" r="1"/><circle cx="751" cy="241" r="1"/></g>
+        <!-- hair -->
+        <path d="M714 224 Q712 200 736 199 Q762 199 758 224 Q754 212 744 210 Q732 216 720 212 Q716 216 714 224Z" fill="#6b4423"/>
+        <!-- face -->
+        <circle cx="728" cy="226" r="2.4" fill="#2a1d14"/><circle cx="744" cy="226" r="2.4" fill="#2a1d14"/>
+        <path d="M724 219 L732 218 M740 218 L748 219" stroke="#5a3a1e" stroke-width="2.5" stroke-linecap="round"/>
+        <path d="M729 240 Q736 245 743 240" stroke="#7a3d2e" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+        <g id="angry" style="display:none">
+          <path d="M721 214 L733 220 M751 214 L739 220" stroke="#3b2414" stroke-width="4" stroke-linecap="round"/>
+          <path d="M729 242 Q736 237 743 242" stroke="#7a3d2e" stroke-width="3" fill="#e2b48e"/>
+          <g fill="#fff" opacity=".85"><circle cx="766" cy="196" r="6"/><circle cx="776" cy="186" r="8"/><circle cx="706" cy="196" r="6"/><circle cx="696" cy="186" r="8"/></g>
+        </g>
+        <g id="hockey" style="display:none">
+          <rect x="704" y="322" width="64" height="50" rx="10" fill="#1b1b1b"/>
+          <rect x="704" y="378" width="26" height="58" rx="8" fill="#f4efe6" stroke="#b9b1a5" stroke-width="2"/>
+          <rect x="742" y="378" width="26" height="58" rx="8" fill="#f4efe6" stroke="#b9b1a5" stroke-width="2"/>
+          <rect x="692" y="432" width="42" height="22" rx="6" fill="#1b1b1b"/><rect x="740" y="432" width="42" height="22" rx="6" fill="#1b1b1b"/>
+          <path d="M690 462 H736 M738 462 H786" stroke="#c9ced1" stroke-width="5" stroke-linecap="round"/>
+          <path d="M700 456 V462 M726 456 V462 M748 456 V462 M774 456 V462" stroke="#8d969c" stroke-width="3"/>
+          <path d="M704 254 Q736 246 768 254 L792 292 L774 304 L772 340 H700 L698 304 L680 292 Z" fill="#c8102e"/>
+          <rect x="700" y="316" width="72" height="9" fill="#fff"/>
+          <path d="M684 286 L696 296 M788 286 L776 296" stroke="#fff" stroke-width="6"/>
+          <path d="M690 334 L652 448 L622 452" stroke="#8a5a33" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M650 448 L622 452" stroke="#1b1b1b" stroke-width="8" stroke-linecap="round"/>
+          <circle cx="692" cy="334" r="12" fill="#1b1b1b"/><circle cx="778" cy="334" r="12" fill="#1b1b1b"/>
+          <rect x="682" y="318" width="20" height="8" rx="3" fill="#c8102e"/><rect x="768" y="318" width="20" height="8" rx="3" fill="#c8102e"/>
+          <path d="M710 222 Q706 188 736 187 Q766 188 762 222 Z" fill="#1b1b1b"/>
+          <rect x="714" y="214" width="44" height="38" rx="6" fill="none" stroke="#c9ced1" stroke-width="3"/>
+          <path d="M714 226 H758 M714 238 H758 M728 214 V252 M744 214 V252" stroke="#c9ced1" stroke-width="2"/>
+        </g>
+      </g>
+
+        </g>
+        <g id="rideWrap" style="display:none"><use href="#bike" transform="translate(-155,-214) scale(.55)"/></g>
+        <g id="carry"></g>
+        <text id="thinkQ" x="38" y="-150" text-anchor="middle" font-family="Alfa Slab One,serif" font-size="34" fill="#1d4fa3" style="display:none">?</text>
+      </g>
+    </svg>
+    <div class="say" id="say" hidden></div>
+    <div class="scream" id="scream" hidden>IIIII!</div>
+    </div>
+    <div class="ctrl">
+      <div class="pad" id="pad">
+        <button class="u" data-k="up" aria-label="nach oben"><svg viewBox="0 0 24 24"><path d="M5 16 L12 7 L19 16Z" fill="currentColor"/></svg></button>
+        <button class="l" data-k="left" aria-label="nach links"><svg viewBox="0 0 24 24"><path d="M16 5 L7 12 L16 19Z" fill="currentColor"/></svg></button>
+        <button class="d" data-k="down" aria-label="nach unten"><svg viewBox="0 0 24 24"><path d="M5 8 L12 17 L19 8Z" fill="currentColor"/></svg></button>
+        <button class="r" data-k="right" aria-label="nach rechts"><svg viewBox="0 0 24 24"><path d="M8 5 L17 12 L8 19Z" fill="currentColor"/></svg></button>
+      </div>
+      <p class="keys">Laufen: Pfeiltasten oder W A S D. Machen: Leertaste. Oder einfach hintippen.</p>
+      <button id="act">Los geht's</button>
+    </div>
+  </section>
+  <aside class="side">
+    <div class="card">
+      <h2>So geht's</h2>
+      <ol>
+        <li>Lauf zum Motorrad und schau es dir an.</li>
+        <li>Kaputte Teile leuchten rot, im Schrank sind die neuen grün umkreist.</li>
+        <li>Hol ein grünes Teil aus dem Schrank.</li>
+        <li>Bring es zum Motorrad und bau es ein.</li>
+        <li>Ist ein Teil leer, lauf rechts raus auf die Straße und kauf im Teile-Laden neue.</li>
+        <li>Ist alles repariert, fahr das Motorrad zum Besitzer und hol dir das Geld.</li>
+        <li>Hörst du „IIIII!“ aus dem Haus, muss Michi Anton wickeln gehen.</li>
+        <li>Mit der Eishockey-Montur fällt Michi dauernd hin. Bei Camilla im Haus kann er sich umziehen.</li>
+        <li>Manchmal kommt Oma Ilse mit einer Kaffeemaschine, einem Geschirrspüler oder der Krippe. Dann ist Michi leicht wütend und muss 4-mal schrauben.</li>
+        <li>Links geht es ins Haus zu Camilla und Baby Anton. Camilla hat jeden Tag einen Kaffee für dich.</li>
+      </ol>
+    </div>
+    <div class="card">
+      <h2>Michi sagt</h2>
+      <ul class="log" id="log"></ul>
+    </div>
+  </aside>
+</main>
+
+<div class="ov" id="ov"><div class="box" id="ovBox"></div></div>
+
+<script>
+{
+const P={
+  zuendkerze:{n:'Zündkerze',c:8,b:[392,178],r:22},
+  batterie:{n:'Batterie',c:60,b:[222,164],r:32},
+  vergaser:{n:'Vergaser',c:90,b:[299,184],r:26},
+  luftfilter:{n:'Luftfilter',c:15,b:[252,186],r:26},
+  kette:{n:'Kette',c:45,b:[240,262],r:40},
+  auspuff:{n:'Auspuff',c:120,b:[130,298],r:40},
+  licht:{n:'Scheinwerfer',c:12,b:[520,136],r:30},
+  reifen:{n:'Reifen',c:70,b:[500,270],r:92},
+  bremse:{n:'Bremse',c:35,b:[500,270],r:36}
+};
+const ORDER=['zuendkerze','batterie','vergaser','luftfilter','kette','auspuff','licht','reifen','bremse'];
+const ICON={
+  zuendkerze:'<rect x="-6" y="-14" width="12" height="22" rx="3" fill="#f2efe8" stroke="#a7a39a"/><rect x="-8" y="-22" width="16" height="9" rx="2" fill="#2a2a2a"/><rect x="-4" y="8" width="8" height="10" fill="#9aa3a8"/>',
+  batterie:'<rect x="-24" y="-14" width="48" height="32" rx="3" fill="#2d2d2d"/><rect x="-18" y="-20" width="8" height="7" fill="#d0302a"/><rect x="10" y="-20" width="8" height="7" fill="#555"/><rect x="-16" y="0" width="32" height="8" rx="2" fill="#e8b31c"/>',
+  vergaser:'<rect x="-18" y="-16" width="36" height="30" rx="5" fill="#b8925a"/><rect x="-18" y="-16" width="36" height="7" rx="3" fill="#d4b07a"/><rect x="-7" y="14" width="14" height="7" fill="#8f6f40"/>',
+  luftfilter:'<circle r="21" fill="#26292c"/><circle r="13" fill="none" stroke="#6a737a" stroke-width="3" stroke-dasharray="3 3"/>',
+  kette:'<ellipse rx="25" ry="13" fill="none" stroke="#3b3f43" stroke-width="7" stroke-dasharray="5 3"/>',
+  auspuff:'<rect x="-27" y="-9" width="54" height="18" rx="9" fill="url(#gChrome)" stroke="#7c858b"/><ellipse cx="-25" cy="0" rx="4" ry="8" fill="#3a3a3a"/>',
+  licht:'<circle r="19" fill="#3a3f43"/><ellipse cx="4" rx="9" ry="15" fill="#f6efc9" stroke="#c9ced1" stroke-width="3"/>',
+  reifen:'<circle r="20" fill="none" stroke="#1b1b1b" stroke-width="9"/><circle r="12" fill="none" stroke="#b9c0c4" stroke-width="3"/>',
+  bremse:'<circle r="18" fill="#b9c0c4" stroke="#7d868c" stroke-width="3"/><circle r="6" fill="#5c646a"/><rect x="-14" y="-24" width="16" height="14" rx="4" fill="#c9302a"/>'
+};
+const CELL=k=>{const i=ORDER.indexOf(k);return[607+(i%3)*74,135+Math.floor(i/3)*92]};
+const SYM=[
+  {t:'Springt morgens einfach nicht an.',p:['zuendkerze','batterie','vergaser']},
+  {t:'Bremst vorne ganz schlecht.',p:['bremse','reifen','licht']},
+  {t:'Rasselt und klappert hinten.',p:['kette','auspuff','reifen']},
+  {t:'Qualmt und hat keine Kraft mehr.',p:['luftfilter','vergaser','auspuff']},
+  {t:'Das Licht geht nicht mehr.',p:['licht','batterie','zuendkerze']},
+  {t:'Eiert beim Fahren.',p:['reifen','bremse','kette']},
+  {t:'Knallt und stottert.',p:['auspuff','vergaser','zuendkerze']},
+  {t:'Ist viel zu laut, die Nachbarn schimpfen.',p:['auspuff','kette','luftfilter']},
+  {t:'Geht beim Fahren einfach aus.',p:['zuendkerze','luftfilter','batterie']}
+];
+const PEOPLE=[
+  ['Frau Huber','mit ihrem Roller','#b0447a'],['Biker-Bernd','mit seinem Chopper','#3b3b3b'],
+  ['Oma Gerda','mit dem alten Mofa','#7a5ab0'],['Kevin','mit der Enduro','#2f8a3e'],
+  ['Herr Pfarrer','mit der Vespa','#6b5a45'],['Lena','mit ihrem Café Racer','#c96a1d'],
+  ['Postbote Paul','mit dem Dienstmoped','#d8a400'],['Nachbar Sepp','mit der Zweitakt-Schleuder','#1d4fa3'],
+  ['Tante Inge','mit dem Trike','#c0392b'],['Dr. Klein','mit dem Tourer','#43606f'],
+  ['Oma Ilse','','#8e44ad']
+];
+const IL=PEOPLE.length-1;
+const symText=c=>c.ilse!=null?ILSE[c.ilse][1]:SYM[c.sym].t;
+const ILSE=[['eine Kaffeemaschine','Macht keinen Kaffee mehr, nur Dampf.'],['einen Geschirrspüler','Das Wasser rinnt nicht ab, alles schwimmt.'],['die Weihnachtskrippe','Die Krippe wackelt, und der Ochs ist umgefallen.']];
+const ILSE_NEED=4;
+const TANKS=[['#e3463a','#9c1f18'],['#2f72d0','#163d7f'],['#f0b71e','#b07d00'],['#3a9a54','#1f5e31'],['#2e2e2e','#0d0d0d'],['#e2e2e2','#9b9b9b'],['#e07a1f','#9d4d0a']];
+const DAY0=480,DAYEND=1020,MPS=2,SPEED=230,SC=.7;
+const BX=[60,470],CX0=545;
+const $=id=>document.getElementById(id);
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let S,keys={},target=null,sayT=0,walkT=0;
+
+function fresh(){return{day:1,min:DAY0,money:300,stars:0,cust:null,log:[],dayEarn:0,dayServed:0,dayStars:0,phase:'start',x:300,y:440,face:1,carry:null,wait:0,room:'W',boost:0,coffeeDay:0,riding:false,road:null,stock:Object.fromEntries(ORDER.map(k=>[k,2])),box:null,diaper:false,iiT:0,hockey:0,fall:0,slip:2,think:0,thinkThen:false,evT:35}}
+
+function newCust(){
+  if(S.lastIlse!==true&&Math.random()<.2){S.lastIlse=true;S.cust={who:IL,ilse:Math.floor(Math.random()*3),prog:0,faults:[],seen:true,fixed:[],start:S.min,tank:0,thought:true};return}
+  S.lastIlse=false;
+  const sym=SYM[Math.floor(Math.random()*SYM.length)];
+  const n=1+Math.floor(Math.random()*3);
+  const f=[...sym.p].sort(()=>Math.random()-.5).slice(0,n);
+  S.cust={who:Math.floor(Math.random()*IL),sym:SYM.indexOf(sym),faults:f,seen:false,fixed:[],start:S.min,tank:Math.floor(Math.random()*TANKS.length)};
+}
+
+function say(t,bubble=true){S.log.unshift(t);S.log=S.log.slice(0,8);if(bubble){$('say').textContent=t;$('say').hidden=false;sayT=2.8}renderLog()}
+function renderLog(){$('log').innerHTML=S.log.map(l=>'<li>'+l+'</li>').join('')}
+const hhmm=m=>{m=Math.floor(m);return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0')};
+const eur=n=>Math.round(n)+' €';
+
+let ac;
+function tone(f,d=.15,type='square',v=.05){try{ac=ac||new AudioContext();const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(v,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+d+.01)}catch(e){}}
+
+const nearBike=()=>S.room==='W'&&S.x>=BX[0]&&S.x<=BX[1];
+const nearCab=()=>S.room==='W'&&S.x>=CX0;
+const nearCam=()=>S.room==='H'&&S.x>=200&&S.x<440;
+const nearAnton=()=>S.room==='H'&&S.x>=440&&S.x<660;
+const need=()=>S.cust?S.cust.faults.filter(f=>!S.cust.fixed.includes(f)&&f!==S.carry):[];
+
+function render(){
+  $('sDay').textContent=S.day;
+  $('sMoney').textContent=eur(S.money);
+  $('sStars').textContent='★ '+S.stars;
+  const c=S.cust;
+  if(c){
+    const pe=PEOPLE[c.who];
+    $('cName').textContent=pe[0];$('cVeh').textContent=c.ilse!=null?'mit '+['ihrer Kaffeemaschine','ihrem Geschirrspüler','ihrer Weihnachtskrippe'][c.ilse]:pe[1];
+    $('cSym').textContent=symText(c);
+    $('cAva').textContent=pe[0].replace(/^(Frau|Herr|Oma|Tante|Nachbar|Der|Dr\.)\s*/,'')[0];
+    $('cAva').style.background=pe[2];
+    const isI=c.ilse!=null;$('bike').style.display=isI?'none':'';$('ilseItem').style.display=isI?'':'none';
+    if(isI){for(const g of document.querySelectorAll('#ilseItem [data-i]'))g.style.display=+g.dataset.i===c.ilse?'':'none';$('ilseBar').setAttribute('width',250*c.prog/ILSE_NEED)}
+    const t=TANKS[c.tank];$('tank1').setAttribute('stop-color',t[0]);$('tank2').setAttribute('stop-color',t[1]);
+  }
+  // Schrank
+  const nd=c&&c.seen?need():[];
+  $('cells').innerHTML=ORDER.map(k=>{const[x,y]=CELL(k);return '<g data-c="'+k+'"><rect x="'+(x-33)+'" y="'+(y-37)+'" width="66" height="84" rx="4" fill="#3b3734"/><rect x="'+(x-33)+'" y="'+(y-37)+'" width="66" height="6" fill="#2a2725"/>'+(S.stock[k]<=0?'<text x="'+x+'" y="'+(y+4)+'" text-anchor="middle" font-family="Barlow,sans-serif" font-weight="700" font-size="16" fill="#e8584e">leer</text>':'<g transform="translate('+x+','+(y-2)+') scale(.85)">'+ICON[k]+'</g><circle cx="'+(x+22)+'" cy="'+(y-24)+'" r="10" fill="#f4efe6"/><text x="'+(x+22)+'" y="'+(y-19)+'" text-anchor="middle" font-family="Barlow,sans-serif" font-weight="700" font-size="13" fill="#1b1a18">'+S.stock[k]+'</text>')+'<rect x="'+(x-31)+'" y="'+(y+28)+'" width="62" height="17" rx="3" fill="#f4efe6"/><text x="'+x+'" y="'+(y+41)+'" text-anchor="middle" font-family="Barlow,sans-serif" font-weight="700" font-size="12" fill="#1b1a18">'+P[k].n+'</text>'+(nd.includes(k)?'<circle class="'+(S.stock[k]>0?'need':'bad')+'" cx="'+x+'" cy="'+(y+2)+'" r="40"/>':'')+'</g>'}).join('');
+  // Motorrad: rote Ringe, blaue Haken
+  let m='';
+  if(c&&c.seen)for(const k of c.faults){const[x,y]=P[k].b;
+    if(c.fixed.includes(k))m+='<g transform="translate('+(x+18)+','+(y-20)+')"><circle r="16" fill="#1d4fa3" stroke="#fff" stroke-width="3"/><path d="M-7 0 L-2 6 L8 -6" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round"/></g>';
+    else m+='<circle class="bad" cx="'+x+'" cy="'+y+'" r="'+P[k].r+'"/>';}
+  $('marks').innerHTML=m;
+  $('carry').innerHTML=(S.carry?'<g transform="translate(-44,-130)"><circle r="30" fill="#fff" stroke="#2fbf4a" stroke-width="4"/>'+ICON[S.carry]+'</g>':'')+(S.box?'<g transform="translate(40,-120)"><rect x="-30" y="-24" width="60" height="44" rx="3" fill="#c99a5a" stroke="#8a6a3a" stroke-width="3"/><path d="M-30 -10 H30 M0 -24 V-10" stroke="#8a6a3a" stroke-width="3"/><text y="14" text-anchor="middle" font-family="Barlow,sans-serif" font-weight="700" font-size="16" fill="#4a3418">'+S.box.length+'</text></g>':'');
+  $('roomW').style.display=S.room==='W'?'':'none';$('roomH').style.display=S.room==='H'?'':'none';$('roomR').style.display=S.room==='R'?'':'none';
+  $('rideWrap').style.display=S.riding?'':'none';
+  if(S.room==='R')renderRoad();
+  $('angry').style.display=S.cust&&S.cust.ilse!=null?'':'none';
+  $('antonCry').style.display=S.diaper?'':'none';$('hockey').style.display=S.hockey?'':'none';
+  actLabel();
+}
+
+const HC=[['#9fc3e0','#4a5a6a'],['#f0e6d2','#7a3b2e']],SHOPX=260;
+const missing=()=>ORDER.filter(k=>S.stock[k]<2&&!(S.box||[]).includes(k)).flatMap(k=>Array(2-S.stock[k]).fill(k));
+const nearShop=()=>S.room==='R'&&Math.abs(S.x-SHOPX)<75;
+function renderRoad(){
+  const R=S.road;
+  $('houses').innerHTML='<g id="shop" style="cursor:pointer"><rect x="'+(SHOPX-90)+'" y="170" width="180" height="150" fill="#d0302a"/><rect x="'+(SHOPX-90)+'" y="160" width="180" height="16" fill="#a8231c"/><rect x="'+(SHOPX-80)+'" y="180" width="160" height="30" rx="4" fill="#f4efe6"/><text x="'+SHOPX+'" y="201" text-anchor="middle" font-family="Barlow,sans-serif" font-weight="700" font-size="17" fill="#1b1a18">Teile-Laden</text><rect x="'+(SHOPX-75)+'" y="222" width="70" height="56" fill="#cfe7f3" stroke="#fff" stroke-width="4"/><g transform="translate('+(SHOPX-55)+',258) scale(.5)">'+ICON.reifen+'</g><g transform="translate('+(SHOPX-25)+',260) scale(.5)">'+ICON.batterie+'</g><rect x="'+(SHOPX+15)+'" y="236" width="44" height="84" rx="3" fill="#6b4a2e"/><path d="M'+(SHOPX-90)+' 210 h180" stroke="#fff" stroke-width="0"/></g>'+HX.map((x,i)=>'<g><rect x="'+(x-70)+'" y="190" width="140" height="130" fill="'+HC[i][0]+'"/><path d="M'+(x-86)+' 194 L'+x+' 128 L'+(x+86)+' 194Z" fill="'+HC[i][1]+'"/><rect x="'+(x-20)+'" y="256" width="40" height="64" rx="3" fill="#6b4a2e"/><rect x="'+(x-58)+'" y="214" width="30" height="30" fill="#cfe7f3" stroke="#fff" stroke-width="4"/><rect x="'+(x+28)+'" y="214" width="30" height="30" fill="#cfe7f3" stroke="#fff" stroke-width="4"/></g>').join('');
+  if(!R){$('owner').innerHTML='';return}
+  const pe=PEOPLE[R.who],x=HX[R.house]+40;
+  $('owner').innerHTML=(R.paid?'<use href="#bike" transform="translate('+(x-195)+',168) scale(.45)"/>':'')+'<g transform="translate('+x+',340)"><ellipse cy="2" rx="22" ry="5" fill="#000" opacity=".2"/><rect x="-11" y="-50" width="9" height="50" rx="3" fill="#3a3f5a"/><rect x="2" y="-50" width="9" height="50" rx="3" fill="#3a3f5a"/><rect x="-16" y="-98" width="32" height="52" rx="8" fill="'+pe[2]+'"/><path d="M14 -92 L30 '+(R.paid?-70:-122)+'" stroke="#e2b48e" stroke-width="8" stroke-linecap="round"/><circle cy="-114" r="16" fill="#e2b48e"/><circle cx="-5" cy="-116" r="2" fill="#2a1d14"/><circle cx="5" cy="-116" r="2" fill="#2a1d14"/><path d="M-6 -108 Q0 -103 6 -108" stroke="#7a3d2e" stroke-width="2" fill="none"/><text class="lbl" y="-140" text-anchor="middle" style="paint-order:stroke;stroke:#fff;stroke-width:4px">'+pe[0]+'</text></g>';
+}
+const nearOwner=()=>S.room==='R'&&S.road&&Math.abs(S.x-(HX[S.road.house]+40))<70;
+function actLabel(){
+  const b=$('act');let t='Hinlaufen',on=false;
+  if(S.phase==='play'&&S.room==='R'){
+    const nm=S.road?PEOPLE[S.road.who][0]:'';
+    if(S.riding&&nearOwner()){on=true;t='Motorrad übergeben'}
+    else if(nearShop()&&missing().length){on=true;t='Teile kaufen ('+eur(missing().reduce((a,k)=>a+P[k].c,0))+')'}
+    else if(S.riding)t='Fahr zu '+nm;
+    else if(nearShop()){const m=missing();on=true;t=m.length?'Teile kaufen ('+eur(m.reduce((a,k)=>a+P[k].c,0))+')':'Schrank ist voll'}
+    else t='Zurück zur Werkstatt ←';
+  }else if(S.phase==='play'&&S.room==='H'){
+    if(nearCam()){on=true;t=S.hockey?'Montur ausziehen':S.coffeeDay===S.day?'Camilla Hallo sagen':'Kaffee von Camilla'}
+    else if(nearAnton()){on=true;t=S.diaper?'Anton wickeln':'Anton kitzeln'}
+    else t=S.x>600?'Zur Werkstatt →':'Hinlaufen';
+  }else if(S.phase==='play'&&S.cust&&!S.wait){
+    if(S.cust.ilse!=null){if(nearBike()){on=true;t='Reparieren ('+S.cust.prog+'/'+ILSE_NEED+')'}else t='Zu Oma Ilses '+['Kaffeemaschine','Geschirrspüler','Krippe'][S.cust.ilse]+' laufen'}
+    else if(nearBike()&&S.cust.done){on=true;t='Losfahren zu '+PEOPLE[S.cust.who][0]}
+    else if(nearBike()){on=true;t=!S.cust.seen?'Motorrad anschauen':S.carry?P[S.carry].n+' einbauen':'Teil im Schrank holen'}
+    else if(nearCab()){on=true;t=!S.cust.seen?'Erst anschauen':S.carry?'Hände voll':need().length?(need().find(x=>S.stock[x]>0)?P[need().find(x=>S.stock[x]>0)].n+' holen':'Leer! Im Laden kaufen'):'Alles da'}
+    else t=!S.cust.seen?'Zum Motorrad laufen':S.carry?'Zum Motorrad laufen':'Zum Schrank laufen';
+  }
+  b.textContent=t;b.disabled=!on;
+}
+
+function ilseHello(){
+  const c=S.cust;
+  say('Oma Ilse bringt '+ILSE[c.ilse][0]+'. Michi grummelt: „Na servas, scho wieder die Oma Ilse!“');
+}
+function hearts(x,y,col){
+  const g=$('fx');const id='h'+Math.random().toString(36).slice(2);
+  g.insertAdjacentHTML('beforeend','<g id="'+id+'">'+[0,1,2].map(i=>'<path transform="translate('+(x-25+i*25)+','+(y-i*12)+') scale(1.3)" d="M0 4 C-8 -3 -4 -9 0 -5 C4 -9 8 -3 0 4Z" fill="'+col+'"/>').join('')+'</g>');
+  setTimeout(()=>{const e=document.getElementById(id);if(e)e.remove()},1500);
+}
+function houseAction(){
+  if(nearAnton()&&S.diaper){
+    S.diaper=false;$('scream').hidden=true;S.min+=10;S.stars++;S.dayStars++;
+    [784,988,1175].forEach((f,i)=>setTimeout(()=>tone(f,.12,'triangle'),i*100));
+    hearts(508,320,'#ff6fae');
+    say('Frische Windel! Anton strahlt wieder. Camilla gibt dir einen Stern.');
+  }else if(nearCam()&&S.hockey){
+    S.hockey=0;S.fall=0;tone(660,.1,'triangle');
+    say('Camilla: „Zieh doch die Montur aus!“ Jetzt fällt Michi nicht mehr hin.');
+  }else if(nearAnton()){
+    tone(988,.1,'triangle');setTimeout(()=>tone(1318,.12,'triangle'),110);
+    $('antonMouth').setAttribute('d','M502 356 Q508 366 514 356 Z');setTimeout(()=>$('antonMouth').setAttribute('d','M503 358 Q508 362 513 358'),1400);
+    hearts(508,320,'#ff6fae');
+    say(pick(['Anton gluckst: „Gaga!“','Anton lacht und strampelt.','Anton greift nach Michis Bart.','Kille kille! Anton quietscht vor Freude.']));
+  }else if(nearCam()){
+    hearts(290,240,'#e3463a');
+    if(S.coffeeDay!==S.day){S.coffeeDay=S.day;S.boost=60;tone(660,.12,'triangle');setTimeout(()=>tone(880,.15,'triangle'),120);
+      say('Camilla bringt dir einen Kaffee. Jetzt bist du eine Weile superschnell!');}
+    else say(pick(['Camilla: „Schaffst du heute alle Motorräder?“','Camilla: „Anton hat heute schon gelacht!“','Camilla: „Vergiss die Jause nicht!“','Camilla: „Kaffee gibt es morgen wieder.“']));
+  }
+  render();
+}
+
+function doAction(pref){
+  if(S.fall>0||S.think>0)return;
+  if(S.phase==='play'&&S.room==='H'){houseAction();return}
+  if(S.phase==='play'&&S.room==='R'){if(S.riding&&nearOwner())deliver();else if(nearShop())buy();else if(S.riding)say('Weiter, zu '+PEOPLE[S.road.who][0]+'!');return}
+  if(S.phase==='play'&&S.cust&&S.cust.done&&nearBike()){ride();return}
+  if(S.phase!=='play'||!S.cust||S.wait)return;
+  const c=S.cust;
+  if(c.ilse!=null){
+    if(!nearBike()){if(nearCab())say('Da brauch ich nix aus dem Schrank. Grmpf.');return}
+    c.prog++;S.min+=8;tone(160+c.prog*30,.12);setTimeout(()=>tone(130,.1),120);
+    if(c.prog>=ILSE_NEED){
+      S.money+=20;S.dayEarn+=20;S.dayServed++;
+      [523,659,784].forEach((f,i)=>setTimeout(()=>tone(f,.15,'triangle',.06),i*110));
+      say('Fertig! Oma Ilse zahlt 20 € und bringt einen Kuchen. Michi brummt: „Passt scho.“');
+      S.wait=2.4;
+    }else say(pick(['Grmpf.','Des is ka Motorradl!','Immer is wos bei da Oma Ilse.','Na servas, so a Glump.','Schraub, schraub, grummel.']));
+    render();return;
+  }
+  if(nearBike()&&!c.thought&&(!c.seen||S.carry)&&Math.random()<.35){
+    c.thought=true;S.think=2.8;S.thinkThen=true;tone(300,.3,'sine');
+    say('Hmmm, do muss I mol überlege.');render();return;
+  }
+  if(nearBike()){
+    if(!c.seen){c.seen=true;S.min+=5;tone(520,.1,'triangle');tone(660,.15,'triangle');
+      say(c.faults.length>1?'Aha! '+c.faults.length+' Sachen sind kaputt.':'Aha! '+P[c.faults[0]].n+' ist kaputt.');}
+    else if(S.carry){const k=S.carry;S.carry=null;c.fixed.push(k);S.min+=10;tone(140,.12);setTimeout(()=>tone(180,.12),130);
+      say(P[k].n+' ist drin!');
+      if(c.fixed.length===c.faults.length)finish();}
+    else say(need().length?'Ich brauch noch was aus dem Schrank.':'Das passt schon.');
+  }else if(nearCab()){
+    if(!c.seen){say('Erst schau ich mir das Motorrad an.');tone(200,.12,'triangle');}
+    else if(S.carry)say('Ich hab doch schon was in der Hand.');
+    else{const nd=need();const k=pref&&nd.includes(pref)?pref:pref?null:(nd.find(x=>S.stock[x]>0)||nd[0]);
+      if(pref&&!nd.includes(pref)){say(c.fixed.includes(pref)?P[pref].n+' ist schon drin.':'Das brauch ich nicht.');tone(200,.12,'triangle')}
+      else if(k&&S.stock[k]<=0){say(P[k].n+' ist leer! Ich muss im Teile-Laden an der Straße neue kaufen.');tone(200,.12,'triangle')}
+      else if(k){S.stock[k]--;S.carry=k;tone(880,.08,'triangle');setTimeout(()=>tone(1100,.1,'triangle'),80);say(P[k].n+' geholt!')}
+      else say('Alles da, ab zum Motorrad.');}
+  }
+  render();
+}
+
+function finish(){
+  const c=S.cust;c.done=true;
+  [523,659,784].forEach((f,i)=>setTimeout(()=>tone(f,.15,'triangle',.06),i*110));
+  say('Läuft wieder! Jetzt bring ich es zu '+PEOPLE[c.who][0]+'.');
+}
+function ride(){
+  const c=S.cust;S.riding=true;S.road={who:c.who,house:Math.floor(Math.random()*2),paid:false};
+  tone(90,.4,'sawtooth',.06);setTimeout(()=>tone(120,.4,'sawtooth',.06),200);
+  goRoom('R',60,1);say('Brumm brumm! Ab zu '+PEOPLE[c.who][0]+'.');
+}
+const HX=[480,660];
+function buy(){
+  const m=missing();
+  if(!m.length){say('Der Schrank ist voll, ich brauch nichts.');return}
+  let got=[],sum=0;for(const k of m){if(S.money-sum>=P[k].c){got.push(k);sum+=P[k].c}}
+  if(!got.length){say('Zu wenig Geld in der Kasse!');tone(200,.12,'triangle');return}
+  S.money-=sum;S.box=(S.box||[]).concat(got);S.min+=5;
+  [700,900].forEach((f,i)=>setTimeout(()=>tone(f,.1,'triangle'),i*90));
+  say('Gekauft für '+eur(sum)+'! Jetzt die Kiste in die Werkstatt bringen.');
+  render();
+}
+function unpack(){
+  if(!S.box)return;
+  for(const k of S.box)S.stock[k]=Math.min(2,S.stock[k]+1);
+  say('Kiste ausgepackt, der Schrank ist wieder voll!');S.box=null;render();
+}
+function deliver(){
+  const c=S.cust,pe=PEOPLE[c.who],dur=S.min-c.start;
+  const parts=c.faults.reduce((s,f)=>s+P[f].c,0);
+  const fast=dur<=30+c.faults.length*15;
+  let pay=60+parts+(fast?20:0);
+  S.money+=pay;S.dayEarn+=pay;S.dayServed++;
+  if(fast){S.stars++;S.dayStars++}
+  [523,659,784,1046].forEach((f,i)=>setTimeout(()=>tone(f,.15,'triangle',.06),i*110));
+  S.riding=false;S.road.paid=true;S.cust=null;S.x=Math.max(40,S.x-90);
+  hearts(HX[S.road.house]+40,190,'#e3463a');
+  say(pe[0]+': „Danke, Michi!“ Du bekommst '+eur(pay)+(fast?' und einen Stern.':'.'));
+  render();
+}
+
+function next(){
+  if(S.min>=DAYEND){S.phase='dayend';S.cust=null;render();overlay();return}
+  newCust();
+  if(S.cust.ilse!=null)ilseHello();else say(PEOPLE[S.cust.who][0]+' kommt rein: "'+symText(S.cust)+'"',false);
+  render();
+}
+
+function overlay(){
+  const b=$('ovBox');
+  let best=0;try{best=+localStorage.getItem('michi-best2')||0}catch(e){}
+  if(S.phase==='start'){
+    b.innerHTML='<h2>Michis Werkstatt</h2><p>Die Kunden warten schon vor dem Tor. Hilf Michi, die Motorräder wieder flott zu machen!</p><ol><li>Lauf mit den Pfeiltasten zum Motorrad und drück die Leertaste.</li><li>Dann siehst du, was kaputt ist.</li><li>Hol die grün umkreisten Teile aus dem Schrank.</li><li>Bau sie ins Motorrad ein.</li></ol><p>Wer schnell ist, bekommt einen Stern. Feierabend ist um 17 Uhr.</p>'+(best?'<p>Bisher bester Tag: <b>'+eur(best)+'</b></p>':'')+'<button class="go" id="go">Tor auf!</button>';
+  }else if(S.phase==='dayend'){
+    try{if(S.dayEarn>best)localStorage.setItem('michi-best2',S.dayEarn)}catch(e){}
+    b.innerHTML='<h2>Feierabend, Tag '+S.day+'</h2><div class="row"><span>Repariert</span><b>'+S.dayServed+'</b></div><div class="row"><span>Eingenommen</span><b>'+eur(S.dayEarn)+'</b></div><div class="row"><span>Sterne heute</span><b>★ '+S.dayStars+'</b></div><div class="row"><span>Kasse</span><b>'+eur(S.money)+'</b></div><p>'+pick(['Michi wischt sich die Hände am Lappen ab und macht das Tor zu.','Noch schnell die Werkstatt fegen, dann ab nach Hause.','Der Kaffee ist kalt, aber die Kasse stimmt.'])+'</p><button class="go" id="go">Nächster Tag</button>';
+  }
+  $('ov').hidden=false;$('go').focus();
+}
+
+function go(){
+  if(S.phase==='dayend'){S.day++;S.min=DAY0;S.dayEarn=0;S.dayServed=0;S.dayStars=0;S.x=300;S.y=440;S.carry=null}
+  S.phase='play';$('ov').hidden=true;
+  if(!S.cust){newCust();if(S.cust.ilse!=null)ilseHello();else say('Guten Morgen! '+PEOPLE[S.cust.who][0]+' wartet schon.',false)}
+  render();
+}
+
+// Steuerung
+const KM={ArrowLeft:'left',ArrowRight:'right',ArrowUp:'up',ArrowDown:'down',a:'left',d:'right',w:'up',s:'down',A:'left',D:'right',W:'up',S:'down'};
+addEventListener('keydown',e=>{
+  if(!$('ov').hidden){if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}return}
+  const k=KM[e.key];if(k){e.preventDefault();keys[k]=true;target=null;return}
+  if(e.key===' '||e.key==='Enter'||e.key==='e'||e.key==='E'){if(e.target.tagName==='BUTTON'&&e.key!=='e'&&e.target.id!=='act')return;e.preventDefault();doAction()}
+});
+addEventListener('keyup',e=>{const k=KM[e.key];if(k)keys[k]=false});
+addEventListener('blur',()=>{keys={}});
+for(const b of document.querySelectorAll('#pad button')){
+  const k=b.dataset.k;
+  const on=e=>{e.preventDefault();keys[k]=true;target=null;b.classList.add('on')};
+  const off=e=>{keys[k]=false;b.classList.remove('on')};
+  b.addEventListener('pointerdown',on);b.addEventListener('pointerup',off);b.addEventListener('pointerleave',off);b.addEventListener('pointercancel',off);
+}
+$('act').addEventListener('click',()=>doAction());
+$('ov').addEventListener('click',e=>{if(e.target.id==='go')go()});
+$('scene').addEventListener('click',e=>{
+  if(S.phase!=='play')return;
+  const svg=$('scene'),pt=svg.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;
+  const p=pt.matrixTransform(svg.getScreenCTM().inverse());
+  if(S.room==='R'){
+    if(e.target.closest('#owner')&&S.road)target={x:HX[S.road.house]+20,y:440,then:'house'};
+    else if(e.target.closest('#shop'))target={x:SHOPX,y:440,then:'house'};
+    else if(e.target.closest('#toW'))target={x:10,y:440,then:'roadback'};
+    else target={x:p.x,y:p.y};
+  }else if(S.room==='H'){
+    if(e.target.closest('#doorH'))target={x:780,y:440,then:'door'};
+    else if(e.target.closest('#camilla'))target={x:375,y:445,then:'house'};
+    else if(e.target.closest('#anton'))target={x:560,y:440,then:'house'};
+    else target={x:p.x,y:p.y};
+  }else if(e.target.closest('#doorW'))target={x:20,y:430,then:'door'};
+  else if(e.target.closest('#toR'))target={x:790,y:440,then:'street'};
+  else{
+  const cell=e.target.closest('[data-c]');
+  if(cell){target={x:Math.min(770,Math.max(575,CELL(cell.dataset.c)[0])),y:445,then:'cab',k:cell.dataset.c}}
+  else if(e.target.id==='bikeHit'||e.target.closest('#bike'))target={x:Math.min(440,Math.max(120,p.x)),y:Math.max(S.y,415),then:'bike'};
+  else if(e.target.closest('#cab'))target={x:Math.min(770,Math.max(575,p.x)),y:445,then:'cab'};
+  else target={x:p.x,y:p.y};
+  }
+  if(!['door','roadback','street'].includes(target.then))target.x=Math.max(40,Math.min(765,target.x));target.y=Math.max(408,Math.min(462,target.y));
+});
+
+function place(){
+  const bob=walkT&&!reduce?-Math.abs(Math.sin(walkT*10))*5:0;
+  $('mi').setAttribute('transform','translate('+S.x.toFixed(1)+','+S.y.toFixed(1)+')');
+  $('miBody').setAttribute('transform','translate('+(S.riding?-6*S.face:0)+','+(S.riding?-12:S.fall>0?-6:bob).toFixed(1)+')'+(S.fall>0?' rotate('+(-82*S.face)+')':'')+' scale('+(SC*S.face)+','+SC+')');
+  $('thinkQ').style.display=S.think>0?'':'none';
+  $('rideWrap').setAttribute('transform','scale('+S.face+',1)');
+  $('carry').setAttribute('transform','scale('+SC+')');
+  $('miShadow').setAttribute('cx',S.x);$('miShadow').setAttribute('cy',S.y);
+  const sb=$('say');sb.style.left=(S.x/8)+'%';sb.style.top=((S.y-195)/4.7)+'%';
+}
+
+function scream(){
+  const b=$('scream');const pos=S.room==='H'?[540,300]:S.room==='W'?[60,160]:[70,230];
+  b.style.left=(pos[0]/8)+'%';b.style.top=(pos[1]/4.7)+'%';b.hidden=false;
+  [1800,2000,1900].forEach((f,i)=>setTimeout(()=>tone(f,.18,'square',.03),i*180));
+  setTimeout(()=>{b.hidden=true},2200);
+}
+function events(dt){
+  if(S.diaper){S.iiT-=dt;if(S.iiT<=0){S.iiT=7;scream()}}
+  if(S.hockey){S.hockey-=dt;if(S.hockey<=0){S.hockey=0;say('Endlich! Michi hat die Montur ausgezogen.')}}
+  S.evT-=dt;if(S.evT>0)return;
+  S.evT=40+Math.random()*50;
+  const opts=[];if(!S.diaper)opts.push('d');if(!S.hockey&&!S.riding)opts.push('h');
+  const e=pick(opts.length?opts:['x']);
+  if(e==='d'){S.diaper=true;S.iiT=7;scream();say('„IIIII!“ Anton schreit. Michi muss ins Haus und ihn wickeln!')}
+  else if(e==='h'){S.hockey=90;S.slip=1.5;say('Oje, Michi hat noch die Eishockey-Montur vom Training an! Im Haus kann er sich umziehen.')}
+  render();
+}
+function goRoom(r,x,face){
+  keys={};target=null;S.room=r;S.x=x;S.face=face;
+  for(const b of document.querySelectorAll('#pad button'))b.classList.remove('on');
+  render();
+}
+function switchRoom(){
+  keys={};target=null;
+  if(S.room==='W'){S.room='H';S.x=740;S.face=-1;say('Hallo Camilla, hallo Anton!')}
+  else{S.room='W';S.x=60;S.face=1;say('Zurück an die Arbeit!')}
+  for(const b of document.querySelectorAll('#pad button'))b.classList.remove('on');
+  render();
+}
+let last=performance.now(),wasNear='';
+function loop(t){
+  const dt=Math.min(.05,(t-last)/1000);last=t;
+  if(S.phase==='play'){
+    events(dt);
+    const frozen=S.fall>0||S.think>0;
+    if(S.fall>0){S.fall-=dt;if(S.fall<=0)S.fall=0}
+    if(S.think>0){S.think-=dt;if(S.think<=0){S.think=0;if(S.thinkThen){S.thinkThen=false;doAction()}}}
+    let dx=frozen?0:(keys.right?1:0)-(keys.left?1:0),dy=frozen?0:(keys.down?1:0)-(keys.up?1:0);
+    if(target&&!dx&&!dy&&!frozen){const ex=target.x-S.x,ey=target.y-S.y,d=Math.hypot(ex,ey);
+      if(d<6){const th=target.then,k=target.k;target=null;if(th==='door')switchRoom();else if(th==='street'){keys.right=true;setTimeout(()=>keys.right=false,150)}else if(th==='roadback'){keys.left=true;setTimeout(()=>keys.left=false,150)}else if(th)doAction(th==='cab'?k:null)}
+      else{dx=ex/d;dy=ey/d}}
+    const len=Math.hypot(dx,dy);
+    const sp=SPEED*(S.boost>0?1.7:1)*(S.riding?1.6:1);if(S.boost>0){S.boost-=dt;if(S.boost<=0){S.boost=0;say('Der Kaffee wirkt nicht mehr.')}}
+    if(len&&S.hockey&&!S.riding){S.slip-=dt;if(S.slip<=0){S.slip=1+Math.random()*2.2;S.fall=1.1;tone(110,.25,'sawtooth',.07);say(pick(['Hoppla!','Rumms!','Autsch, die Kufen!','Schon wieder!','Uiii!']))}}
+    if(len&&!(S.fall>0)){S.x+=dx/len*sp*dt;S.y+=dy/len*sp*.6*dt;if(Math.abs(dx)>.2)S.face=dx<0?-1:1;walkT+=dt}else walkT=0;
+    if(S.room==='W'&&S.x>=778&&dx>0&&!S.riding){goRoom('R',40,1);say('Raus auf die Straße.')}
+    else if(S.room==='W'&&S.x<=22&&dx<0)switchRoom();else if(S.room==='H'&&S.x>=778&&dx>0)switchRoom();
+    else if(S.room==='R'&&S.x<=22&&dx<0){if(S.riding){S.x=24;if(sayT<=0)say('Erst zu '+PEOPLE[S.road.who][0]+' fahren!')}else{if(S.road&&S.road.paid)S.road=null;goRoom('W',740,-1);say('Wieder in der Werkstatt.');if(S.box)unpack();if(!S.cust)next()}}
+    S.x=Math.max(20,Math.min(780,S.x));S.y=Math.max(408,Math.min(462,S.y));
+    S.min+=dt*MPS;
+    if(S.wait){S.wait-=dt;if(S.wait<=0){S.wait=0;next()}}
+    const nr=S.room+(nearBike()?'b':'')+(nearCab()?'c':'')+(nearCam()?'m':'')+(nearAnton()?'a':'')+(S.wait?'w':'')+(S.x>600?'r':'')+(nearOwner()?'o':'')+(S.riding?'R':'')+(S.diaper?'d':'')+(S.hockey?'h':'')+(S.think>0||S.fall>0?'t':'');
+    if(nr!==wasNear){wasNear=nr;actLabel()}
+    $('sTime').textContent=hhmm(S.min);
+    if(sayT>0){sayT-=dt;if(sayT<=0)$('say').hidden=true}
+  }
+  place();
+  requestAnimationFrame(loop);
+}
+
+function start(d){
+  S=(d&&d.phase&&'x' in d)?Object.assign(fresh(),d):fresh();
+  renderLog();render();place();
+  if(S.phase!=='play')overlay();else $('ov').hidden=true;
+  requestAnimationFrame(loop);
+}
+window.claude?.hot?.snapshot?.(()=>S);
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
